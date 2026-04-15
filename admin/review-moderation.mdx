@@ -1,0 +1,118 @@
+---
+title: "Moderate visitor reviews as an admin"
+description: "Use the review moderation dashboard to approve, reject with a reason, or delete visitor reviews. Understand how each decision affects the public portal."
+---
+
+Every review submitted by a public visitor goes through a moderation workflow before it appears on the portal. The **Review moderation** section in the admin panel is where editors and admins monitor incoming reviews, decide whether to approve or reject them, and permanently remove inappropriate content.
+
+<Info>
+  Viewing the review listing and individual reviews requires `review_index` and `review_view` — both granted to editors and admins. Approving, rejecting, and deleting reviews requires `review_approve`, `review_reject`, and `review_destroy` respectively — these are available to the **admin** role only.
+</Info>
+
+## Review states
+
+A review is always in one of three states:
+
+| State | Meaning | Visible on portal? |
+|---|---|:---:|
+| **Pendiente** (Pending) | The review has just been submitted and awaits a moderation decision. | No |
+| **Aprobada** (Approved) | The review has been approved by an admin. | Yes |
+| **Rechazada** (Rejected) | The review was rejected. It may include a rejection reason recorded by the admin. | No |
+
+Only **Aprobada** reviews are returned by the public API and shown on site detail pages. Pending and rejected reviews are never visible to public users.
+
+<Note>
+  A user can have at most one active (non-deleted, non-rejected) review per site. Once a review is rejected, the same user can submit a new review for that site.
+</Note>
+
+## The moderation dashboard
+
+Navigate to **Review management** to see a paginated list of all reviews in the system. The listing shows the reviewer's name, the site the review was written for, the star rating (1–5), the current state, and the submission date.
+
+Use the filters at the top to narrow the queue:
+
+| Filter | Description |
+|---|---|
+| **State** | Filter by Pendiente, Aprobada, or Rechazada. |
+| **Site name** | Text search on the associated site's name. |
+| **User** | Text search on the reviewer's name or email. |
+| **Date from / Date to** | Filter by submission date range. |
+| **Min / Max rating** | Narrow by star rating (1–5). |
+
+<Tip>
+  Start each moderation session by filtering to **Pendiente** to focus on reviews that are waiting for a decision.
+</Tip>
+
+## Approving a review
+
+<Steps>
+  <Step title="Locate the review">
+    Find the review in the listing, or use the filters to show only Pendiente reviews.
+  </Step>
+  <Step title="Click Approve">
+    Click the **Approve** button on the review row. You can also open the review detail first and approve from there.
+  </Step>
+  <Step title="Confirm">
+    The review's state changes to **Aprobada** immediately. It becomes visible on the public portal straight away — no further action is required.
+  </Step>
+</Steps>
+
+## Rejecting a review
+
+<Steps>
+  <Step title="Locate the review">
+    Find the review in the listing.
+  </Step>
+  <Step title="Click Reject">
+    Click the **Reject** action. You are taken to the rejection form.
+  </Step>
+  <Step title="Enter a rejection reason">
+    Type a reason for the rejection in the **Motivo** field. A reason is required — the form will not submit without one. The reason is stored internally (up to 200 characters) and is not shown to the public user.
+  </Step>
+  <Step title="Confirm the rejection">
+    Click **Confirm rejection**. The review's state changes to **Rechazada** and it is removed from the public portal if it was previously approved.
+  </Step>
+</Steps>
+
+<Warning>
+  The rejection reason is mandatory. Submitting the form without a reason will return a validation error and keep you on the rejection form.
+</Warning>
+
+## Deleting a review
+
+Deleting a review permanently removes it from the system. Unlike rejecting, deletion does not preserve the review record or its rejection reason.
+
+Click the **Delete** action on any review in the listing. The review is deleted and you are returned to the listing with a confirmation message.
+
+<Warning>
+  Deletion is permanent and cannot be undone. Use rejection instead of deletion when you want to keep an audit record of the decision. Deletion requires the `review_destroy` permission (admin role only).
+</Warning>
+
+## Effect on the public portal
+
+The moderation state of a review directly controls its visibility on the public portal:
+
+- A newly submitted review is **Pendiente** and invisible to other users until an admin acts on it.
+- When an admin approves a review, it appears immediately on the site's detail page and contributes to the site's average rating.
+- When an admin rejects a review (or deletes it), it is removed from the portal. If the review had already been approved and published, rejection will take it down immediately.
+- The `reviews_enabled` feature flag controls whether the review submission form and the review section appear on the portal at all. Even if this flag is disabled, existing Aprobada reviews remain in the database and will reappear if the flag is re-enabled.
+
+## Required permissions summary
+
+<AccordionGroup>
+  <Accordion title="review_index — view review listing">
+    Required to access the review moderation section and see the list of all reviews. Granted to editors and admins.
+  </Accordion>
+  <Accordion title="review_view — view a single review">
+    Required to open the detail page for an individual review. Granted to editors and admins.
+  </Accordion>
+  <Accordion title="review_approve — approve a review">
+    Required to change a review's state to Aprobada. Granted to admins only.
+  </Accordion>
+  <Accordion title="review_reject — reject a review">
+    Required to change a review's state to Rechazada and record a rejection reason. Granted to admins only.
+  </Accordion>
+  <Accordion title="review_destroy — delete a review">
+    Required to permanently remove a review from the system. Granted to admins only.
+  </Accordion>
+</AccordionGroup>

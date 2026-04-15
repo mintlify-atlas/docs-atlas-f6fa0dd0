@@ -1,0 +1,182 @@
+---
+title: "Configuration reference for Sitios Históricos"
+description: "Complete reference for environment variables, Flask config classes, CORS origins, session settings, MinIO, and feature flags when deploying Sitios Históricos."
+---
+
+This page documents every configuration option available to operators deploying Sitios Históricos. Settings are applied through Flask configuration classes (`config.py`) and environment variables loaded via `python-dotenv`.
+
+## Configuration environments
+
+The factory function `create_app(env)` accepts one of three environment names and loads the corresponding class from `config.py`:
+
+| `env` value | Class | Use case |
+|-------------|-------|----------|
+| `development` | `DevelopmentConfig` | Local development. Permissive CORS, HTTP-only cookies, individual DB env vars. |
+| `production` | `ProductionConfig` | Deployed instance. HTTPS-only cookies, locked CORS origins, `DATABASE_URL`. |
+| `testing` | `TestingConfig` | Automated tests. Sets `TESTING = True`. |
+
+Set the active environment before starting Flask:
+
+```bash
+FLASK_ENV=production poetry run flask run
+```
+
+---
+
+## Base configuration (`Config`)
+
+All environments inherit these defaults from the `Config` base class.
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `SECRET_KEY` | `"your_secret_key_here"` | Flask session signing key. **Override in production.** |
+| `SESSION_TYPE` | `"filesystem"` | Server-side session storage backend. |
+| `SESSION_PERMANENT` | `True` | Sessions persist beyond browser close. |
+| `PERMANENT_SESSION_LIFETIME` | `86400` seconds (24 h) | How long a session remains valid. |
+| `SESSION_COOKIE_SECURE` | `False` | Require HTTPS for the session cookie. Overridden to `True` in production. |
+| `SESSION_COOKIE_HTTPONLY` | `True` | Prevent JavaScript access to the session cookie. |
+| `SESSION_COOKIE_SAMESITE` | `"Lax"` | SameSite policy. Overridden to `"None"` in development for cross-origin localhost. |
+| `SESSION_COOKIE_PATH` | `"/"` | Cookie scope path. |
+| `CORS_ORIGINS` | `["*"]` | Allowed CORS origins. Overridden in each environment class. |
+
+---
+
+## Development environment variables
+
+`DevelopmentConfig` reads individual database connection parts from the environment, falling back to the defaults shown.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `DB_USER` | `postgres` | PostgreSQL username |
+| `DB_PASSWORD` | `admin` | PostgreSQL password |
+| `DB_HOST` | `localhost` | PostgreSQL host |
+| `DB_PORT` | `5432` | PostgreSQL port |
+| `DB_NAME` | `grupo07` | PostgreSQL database name |
+
+The connection string is assembled as:
+
+```
+postgresql+psycopg2://<DB_USER>:<DB_PASSWORD>@<DB_HOST>:<DB_PORT>/<DB_NAME>
+```
+
+Create a `.env` file in `admin/` to override any of these without modifying `config.py`:
+
+```bash .env
+DB_USER=myuser
+DB_PASSWORD=mysecret
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=grupo07
+```
+
+---
+
+## Production environment variables
+
+`ProductionConfig` reads the database connection as a single URL:
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `DATABASE_URL` | Yes | Full SQLAlchemy database URL, e.g. `postgresql+psycopg2://user:pass@host/db` |
+
+<Warning>
+`SECRET_KEY` is set to the inherited base class default in production. You **must** override it with a strong random value before deploying. A compromised secret key allows session forgery.
+</Warning>
+
+```bash
+SECRET_KEY=$(python -c "import secrets; print(secrets.token_hex(32))")
+```
+
+---
+
+## Google OAuth credentials
+
+Google OAuth credentials are set as constants in `admin/src/constants.py` and imported into `config.py`. For production deployments, move these values to environment variables.
+
+| Constant | Description |
+|----------|-------------|
+| `GOOGLE_CLIENT_ID` | OAuth 2.0 client ID from Google Cloud Console |
+| `GOOGLE_CLIENT_SECRET` | OAuth 2.0 client secret |
+| `GOOGLE_CALLBACK_URL` | Redirect URI registered in Google Cloud Console (`/api/auth/google/callback`) |
+| `PORTAL_URL` | Public portal URL used for post-login redirects |
+
+<Note>
+The callback URL must be registered in your Google Cloud project's **Authorized redirect URIs**. For local development, add `http://localhost:5000/api/auth/google/callback`.
+</Note>
+
+---
+
+## MinIO configuration
+
+Both `DevelopmentConfig` and `ProductionConfig` share the same MinIO instance. Override these keys to point to your own bucket.
+
+| Key | Development value | Description |
+|-----|------------------|-------------|
+| `MINIO_SERVER` | `minio.proyecto2025.linti.unlp.edu.ar` | MinIO server hostname (no scheme) |
+| `MINIO_ACCESS_KEY` | `45TdezHMYBTmZSX81xpI` | MinIO access key |
+| `MINIO_SECRET_KEY` | `xIJ45RTN9WkJnQzAdlSSVxyipSDe7CrQWB3Qs2uJ` | MinIO secret key |
+| `MINIO_SECURE` | `False` | Use TLS when connecting to MinIO |
+| `MINIO_BUCKET` | `grupo07` | Bucket name for site images |
+
+The storage client generates presigned URLs with a 1-hour expiry for serving images from the bucket.
+
+---
+
+## CORS configuration
+
+CORS is applied only to `/api/*` routes. The allowed origins are read from `CORS_ORIGINS` and vary by environment.
+
+<Tabs>
+  <Tab title="Development">
+    ```python
+    CORS_ORIGINS = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5000",
+        "http://127.0.0.1:5000",
+    ]
+    ```
+
+    Covers the Vite dev server and the Flask dev server running on localhost.
+  </Tab>
+  <Tab title="Production">
+    ```python
+    CORS_ORIGINS = [
+        "https://grupo07.proyecto2025.linti.unlp.edu.ar",
+        "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar",
+    ]
+    ```
+
+    Only the public portal and admin subdomains are permitted.
+  </Tab>
+</Tabs>
+
+Requests from unlisted origins are rejected. CORS responses include `Access-Control-Allow-Credentials: true`, so the session cookie is forwarded by the browser when using `credentials: 'include'` in `fetch` calls.
+
+<Note>
+In development, `SESSION_COOKIE_SAMESITE` is set to `"None"` to allow cross-origin cookie sharing between `localhost:5000` and `localhost:5173`. In production, it is `"Lax"` because both the portal and admin share the same parent domain (`.proyecto2025.linti.unlp.edu.ar`), and the `SESSION_COOKIE_DOMAIN` is set to that shared domain so the cookie is readable across subdomains.
+</Note>
+
+---
+
+## Feature flags
+
+Feature flags are stored in the database and toggled from the **Settings → Flags** section of the admin panel. The three flags seeded by `flask seed-db` are:
+
+| Flag code | Default | Description |
+|-----------|---------|-------------|
+| `admin_maintenance_mode` | `false` | Disables the admin panel except for the login page. System admins can still sign in. |
+| `portal_maintenance_mode` | `false` | Puts the public portal into maintenance mode and displays a message to visitors. |
+| `reviews_enabled` | `true` | Enables or disables review creation and display across the portal. |
+
+Flags can be updated at runtime without restarting the server. Changes take effect on the next request.
+
+### SQLAlchemy connection pool
+
+The connection pool is configured in the base `Config` class and applies to all environments:
+
+| Option | Value | Description |
+|--------|-------|-------------|
+| `pool_size` | `10` | Maximum number of persistent connections |
+| `pool_recycle` | `60` s | Recycle connections older than this many seconds |
+| `pool_pre_ping` | `True` | Test connections before use to handle dropped connections |

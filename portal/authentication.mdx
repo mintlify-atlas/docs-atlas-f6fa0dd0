@@ -1,0 +1,87 @@
+---
+title: "Signing in and managing your session"
+description: "Sign in to Sitios Históricos with your Google account, understand what happens on first sign-in, how sessions are kept, and how to sign out securely."
+---
+
+Sitios Históricos uses Google sign-in for authentication. You do not need to create a separate username or password — your existing Google account is all you need. This page explains the sign-in flow, what happens the first time you sign in, how sessions work, and which features require authentication.
+
+## Signing in with Google
+
+<Steps>
+  <Step title="Click the sign-in button">
+    Click **Continuar con Google** (or **Iniciar sesión**) wherever you see it — in the navigation bar, on the site detail page next to the review form, or when the portal prompts you because you tried to use a feature that requires an account.
+  </Step>
+  <Step title="Choose your Google account">
+    You are redirected to Google's authentication page. Select the Google account you want to use and grant the requested permissions.
+  </Step>
+  <Step title="Return to Sitios Históricos">
+    After a successful sign-in, Google redirects you back to the portal. You are taken to the page you were trying to reach before you signed in, or to the home page if you signed in directly.
+  </Step>
+</Steps>
+
+## What happens on your first sign-in
+
+The first time you sign in, Sitios Históricos automatically creates an account for you using your Google profile name and email address. No additional setup is required. Your profile page (`/perfil`) shows your name, email, and avatar pulled from your Google account.
+
+## Staying signed in
+
+Your session is maintained via a secure cookie. You do not need to sign in again each time you visit — the portal checks your session automatically when the page loads. If your session has expired, the next action that requires authentication will prompt you to sign in with Google again.
+
+## Signing out
+
+<Steps>
+  <Step title="Open your profile or menu">
+    Look for your avatar or name in the navigation bar at the top of the page.
+  </Step>
+  <Step title="Click sign out">
+    Select the sign-out option. The portal sends a sign-out request to the server, clears your session, and redirects you to the home page.
+  </Step>
+</Steps>
+
+After signing out, features that require authentication — reviews and favorites — revert to prompting you to sign in.
+
+## Features that require authentication
+
+Most of Sitios Históricos is publicly accessible without an account. The following features require you to be signed in:
+
+| Feature | Where |
+|---|---|
+| Writing a review | Site detail page → Reseñas section |
+| Deleting your own review | Site detail page or Mis Reseñas (`/mis-resenas`) |
+| Saving a site to favorites | Heart button on any site card or detail page |
+| Viewing your favorites list | `/favoritos` |
+| Viewing your own reviews | `/mis-resenas` |
+| Filtering sites by favorites | Filter panel in the site browser |
+
+<Note>
+Browsing sites, reading site details, and reading approved reviews do not require an account.
+</Note>
+
+## What the portal redirects you to after sign-in
+
+When you try to access a protected feature or page while signed out, the portal stores the URL you were trying to reach and uses it as the `redirect` parameter in the Google sign-in request. After you sign in, you are returned to that exact URL.
+
+<Warning>
+If you clear your browser cookies or use a private/incognito window, your session will not persist between browser sessions and you will need to sign in again.
+</Warning>
+
+<AccordionGroup>
+  <Accordion title="Can I use a non-Google account to sign in?">
+    No. Sitios Históricos currently supports Google sign-in only.
+  </Accordion>
+  <Accordion title="Is my email address shared with other users?">
+    No. Your email address is visible only in your own profile page (`/perfil`). Other users see your display name on reviews.
+  </Accordion>
+  <Accordion title="What if I sign in with a different Google account?">
+    Each Google account is a separate Sitios Históricos account with its own reviews and favorites. Switching accounts requires signing out first and then signing in with the other account.
+  </Accordion>
+</AccordionGroup>
+
+<CardGroup cols={2}>
+  <Card title="Reviews" icon="star" href="/portal/reviews">
+    Write and manage reviews after signing in.
+  </Card>
+  <Card title="Favorites" icon="heart" href="/portal/favorites">
+    Save and manage your favorite sites after signing in.
+  </Card>
+</CardGroup>

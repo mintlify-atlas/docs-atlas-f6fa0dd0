@@ -1,0 +1,171 @@
+---
+title: "POST /api/sites/{id}/reviews — submit a review"
+description: "Create a new review for a historic site. Requires authentication. Reviews start as Pending and appear publicly only after a moderator approves them."
+---
+
+Authenticated users can submit one review per historic site. After submission, the review enters a **Pending** state and is not publicly visible until a moderator approves it. You can track its status with the [Get my review](/api/reviews/list#get-current-users-review-for-a-site) endpoint.
+
+<Warning>
+Each user may only have one active review per site. Submitting a second review for the same site returns a `400` error with a `review` field in `details`. If your previous review was rejected, you may submit a new one.
+</Warning>
+
+---
+
+## Create a review
+
+```
+POST /api/sites/{site_id}/reviews
+```
+
+<Note>
+Authentication is required. Include the session cookie with the request (`credentials: 'include'` in `fetch`). Users who are not signed in receive a `401` response.
+</Note>
+
+### Path parameters
+
+<ParamField path="site_id" type="integer" required>
+  The numeric ID of the historic site to review.
+</ParamField>
+
+### Request body
+
+<ParamField body="rating" type="integer" required>
+  Star rating for the site. Must be a whole number between 1 and 5 inclusive.
+</ParamField>
+
+<ParamField body="comment" type="string" required>
+  Review text. Must be between 20 and 1000 characters.
+</ParamField>
+
+<ParamField body="site_id" type="integer">
+  Optional. If provided, must match the `site_id` path parameter. Useful for client-side validation.
+</ParamField>
+
+### Response
+
+**201 Created**
+
+<ResponseField name="id" type="integer" required>
+  Unique ID assigned to the new review.
+</ResponseField>
+
+<ResponseField name="site_id" type="integer" required>
+  ID of the site the review was created for.
+</ResponseField>
+
+<ResponseField name="rating" type="integer" required>
+  The submitted star rating (1–5).
+</ResponseField>
+
+<ResponseField name="comment" type="string" required>
+  The submitted review text.
+</ResponseField>
+
+<ResponseField name="inserted_at" type="string" required>
+  ISO 8601 UTC timestamp of when the review was created (e.g. `2024-03-15T10:30:00Z`).
+</ResponseField>
+
+<ResponseField name="updated_at" type="string" required>
+  ISO 8601 UTC timestamp of the last update. Equals `inserted_at` for a newly created review.
+</ResponseField>
+
+<Note>
+The response does not include a `status` field. New reviews always start as **Pendiente** (Pending). Use [GET /api/sites/{site_id}/reviews/me](/api/reviews/list#get-current-users-review-for-a-site) to check the current moderation status.
+</Note>
+
+### Error responses
+
+All error responses use the following envelope:
+
+```json
+{
+  "error": {
+    "code": "invalid_data",
+    "message": "Datos de entrada inválidos",
+    "details": {
+      "rating": ["Debe estar entre 1 y 5"],
+      "comment": ["El comentario debe tener entre 20 y 1000 caracteres"]
+    }
+  }
+}
+```
+
+| Status | Code | Description |
+|--------|------|-------------|
+| `400`  | `invalid_data` | One or more fields failed validation. See the `details` object for per-field messages. |
+| `401`  | `unauthorized` | Request is missing a valid session cookie. |
+| `404`  | `not_found` | No site exists with the given `site_id`. |
+| `400`  | `invalid_data` | The user already has an active review for this site (`details.review`). |
+| `500`  | `server_error` | Unexpected server error. |
+
+<Warning>
+A `400` with `details.review: ["El usuario ya tiene una reseña para este sitio"]` means a unique-constraint violation: the user already has a non-deleted, non-rejected review for this site. To submit a new review, the existing one must first be deleted.
+</Warning>
+
+### Example
+
+```bash curl
+curl -X POST \
+  "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/sites/42/reviews" \
+  --cookie "session=<your-session-cookie>" \
+  -H "Content-Type: application/json" \
+  -d '{"rating": 4, "comment": "Visita muy recomendable. La arquitectura es impresionante y el guía fue excelente."}'
+```
+
+```javascript JavaScript
+const res = await fetch(
+  'https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/sites/42/reviews',
+  {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      rating: 4,
+      comment: 'Visita muy recomendable. La arquitectura es impresionante y el guía fue excelente.'
+    })
+  }
+)
+
+if (!res.ok) {
+  const { error } = await res.json()
+  // error.details contains per-field validation messages
+  console.error(error.details)
+}
+
+const review = await res.json()
+```
+
+```json 201 response
+{
+  "id": 31,
+  "site_id": 42,
+  "rating": 4,
+  "comment": "Visita muy recomendable. La arquitectura es impresionante y el guía fue excelente.",
+  "inserted_at": "2024-03-15T10:30:00Z",
+  "updated_at": "2024-03-15T10:30:00Z"
+}
+```
+
+```json 400 — validation error
+{
+  "error": {
+    "code": "invalid_data",
+    "message": "Datos de entrada inválidos",
+    "details": {
+      "comment": ["El comentario debe tener entre 20 y 1000 caracteres"]
+    }
+  }
+}
+```
+
+```json 400 — duplicate review
+{
+  "error": {
+    "code": "invalid_data",
+    "message": "Datos de entrada inválidos",
+    "details": {
+      "review": ["El usuario ya tiene una reseña para este sitio"]
+    }
+  }
+}
+```

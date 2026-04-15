@@ -1,0 +1,98 @@
+---
+title: "PUT and DELETE /api/sites/{id}/favorite"
+description: "Add a site to the authenticated user's favorites with PUT (idempotent, returns 204), or remove it with DELETE. Both require a valid session cookie."
+---
+
+These endpoints let authenticated users add a site to their favorites list or remove it. Both operate on the same URL and require a valid session cookie.
+
+<Note>
+  Authentication is required for both endpoints. Include the session cookie (`session`) in every request. Unauthenticated requests receive a `401` response.
+</Note>
+
+---
+
+## Add a site to favorites
+
+`PUT /api/sites/{site_id}/favorite`
+
+Adds a site to the authenticated user's favorites list. The response body is empty — success is indicated by the `204` status code.
+
+<Tip>
+  This operation is idempotent. If the site is already in the user's favorites, the request still returns `204` without creating a duplicate entry.
+</Tip>
+
+### Path parameters
+
+<ParamField path="site_id" type="number" required>
+  The unique numeric ID of the site to add to favorites.
+</ParamField>
+
+### Request body
+
+No request body is required or expected.
+
+### Response
+
+Returns `204 No Content` with an empty body on success.
+
+### Error responses
+
+| Status | Code | Description |
+|--------|------|-------------|
+| `401` | — | Missing or invalid session cookie. |
+| `404` | `not_found` | No site exists with the given `site_id`. |
+| `500` | `server_error` | An unexpected server error occurred. |
+
+### Example
+
+```bash cURL
+curl -b "session=<your-session-cookie>" \
+  -X PUT \
+  "https://api.sitioshistoricos.com/api/sites/12/favorite"
+```
+
+```text 204 No Content
+(empty body)
+```
+
+---
+
+## Remove a site from favorites
+
+`DELETE /api/sites/{site_id}/favorite`
+
+Removes a site from the authenticated user's favorites list. Returns `204` on success, or `404` if the site does not exist or is not currently in the user's favorites.
+
+### Path parameters
+
+<ParamField path="site_id" type="number" required>
+  The unique numeric ID of the site to remove from favorites.
+</ParamField>
+
+### Request body
+
+No request body is required or expected.
+
+### Response
+
+Returns `204 No Content` with an empty body on success.
+
+### Error responses
+
+| Status | Code | Description |
+|--------|------|-------------|
+| `401` | — | Missing or invalid session cookie. |
+| `404` | `not_found` | No site exists with the given `site_id`, or the site is not in the user's favorites. |
+| `500` | `server_error` | An unexpected server error occurred. |
+
+### Example
+
+```bash cURL
+curl -b "session=<your-session-cookie>" \
+  -X DELETE \
+  "https://api.sitioshistoricos.com/api/sites/12/favorite"
+```
+
+```text 204 No Content
+(empty body)
+```

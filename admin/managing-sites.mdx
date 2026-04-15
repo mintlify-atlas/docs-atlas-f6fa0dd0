@@ -1,0 +1,167 @@
+---
+title: "Managing historical sites in the admin panel"
+description: "List, create, edit, publish, delete, and export historical sites in Sitios Históricos. Covers image uploads, tag assignment, and change history tracking."
+---
+
+The **Site management** section is the primary workspace for curating the historical sites that appear on the public portal. Editors and admins can create new sites, update existing ones, control their visibility, manage images, and track the full change history of each record.
+
+<Info>
+  You need at least the `site_index` permission to access this section. Creating sites requires `site_new`, editing requires `site_update`, and deleting requires `site_destroy`. Editors have all permissions except `site_destroy` and `site_export`.
+</Info>
+
+## Listing sites
+
+Navigate to **Site management** to see a paginated table of all sites. You can narrow results using any combination of the following filters:
+
+| Filter | Description |
+|---|---|
+| **Text search** | Searches the site name and brief description. |
+| **City** | Exact-match filter on the `ciudad` field. |
+| **Province** | Exact-match filter on the `provincia` field. |
+| **Conservation status** | Filters by `estado_conservacion` (e.g., Bueno, Regular). |
+| **Visibility** | Show only visible, hidden, or all sites. |
+| **Date from / Date to** | Filter by `fecha_registro` (registration date) range. |
+| **Tags** | Select one or more tags; only sites with all selected tags are shown. |
+
+You can also sort results by any column in ascending or descending order.
+
+## Creating a new site
+
+<Steps>
+  <Step title="Open the creation form">
+    Click **Create site** in the site listing. You are taken to a form with all required fields.
+  </Step>
+  <Step title="Fill in the required fields">
+    All of the following fields are required:
+
+    | Field | Description |
+    |---|---|
+    | **Nombre** | The site's public display name. |
+    | **Descripción breve** | A short summary shown in listings and search results. |
+    | **Descripción completa** | The full text shown on the site detail page. |
+    | **Ciudad** | City where the site is located. |
+    | **Provincia** | Province where the site is located. |
+    | **Latitud** | Decimal latitude coordinate (e.g., `-34.6083`). |
+    | **Longitud** | Decimal longitude coordinate (e.g., `-58.3700`). |
+    | **Estado de conservación** | Conservation condition of the site (e.g., Bueno, Regular, Malo). |
+    | **Año de inauguración** | Four-digit year the site was inaugurated. |
+    | **Categoría** | Site category (e.g., Edificio histórico, Monumento, Museo, Plaza). |
+  </Step>
+  <Step title="Set visibility">
+    Check the **Visible** checkbox to make the site immediately visible on the public portal after saving. Leave it unchecked to save as a draft that only admin users can see.
+  </Step>
+  <Step title="Assign tags (optional)">
+    Select one or more tags from the tag picker. Tags help visitors filter sites by theme on the public portal. You can also add or remove tags later from the edit form.
+  </Step>
+  <Step title="Upload images (optional)">
+    Use the image uploader on the creation form to add images immediately, or upload them later through the **Manage images** screen. See [Image uploads](#image-uploads) for format and size limits.
+  </Step>
+  <Step title="Save the site">
+    Click **Save**. The site is created, a creation entry is added to its change history, and you are returned to the site listing with a confirmation message.
+  </Step>
+</Steps>
+
+## Editing a site
+
+Click the edit icon next to any site in the listing. The edit form contains the same fields as the creation form. When you save:
+
+- Fields that changed are updated immediately.
+- An **Edición** entry is recorded in the site's change history, linked to your account.
+- Tag additions and removals are each recorded as separate history entries (**Tag agregado** / **Tag removido**).
+
+<Note>
+  Editing a site does not change its visibility. To publish or unpublish, toggle the **Visible** checkbox while in the edit form and save.
+</Note>
+
+## Image uploads
+
+Images are stored in MinIO object storage. You can add up to **10 images** per site.
+
+**Accepted formats:** JPG, JPEG, PNG, WEBP  
+**Maximum file size:** 5 MB per image
+
+For each image you can set:
+- **Title** — display name for the image (defaults to the filename without extension).
+- **Description** — optional caption.
+- **Order** — display position among the site's images.
+- **Cover image (portada)** — marks the image as the site's cover photo. Only one image can be the cover at a time; marking a new image as cover automatically unmarks the previous one.
+
+<Warning>
+  You cannot delete the current cover image. Change the cover to another image first, then delete the old one.
+</Warning>
+
+To replace an image without losing its position and cover status, use the **Replace** action on that image. The new file is uploaded and the old file is removed from storage automatically.
+
+## Publishing and unpublishing a site
+
+The `visible` flag controls whether a site appears on the public portal.
+
+- **Visible = true** — the site appears in public search results, on the map, and on the site detail page.
+- **Visible = false** — the site is hidden from public visitors but remains accessible to admin users through the admin panel.
+
+Toggle visibility by opening the edit form and checking or unchecking the **Visible** checkbox, then saving.
+
+## Soft-deleting a site
+
+Click the **Delete** action on any site in the listing. The site is soft-deleted (the `eliminado` flag is set to `true`) and no longer appears in any public or admin listing. A **Eliminación** entry is recorded in its change history.
+
+<Warning>
+  Requires the `site_destroy` permission (admin role only). Editors cannot delete sites.
+</Warning>
+
+Deleted sites are not permanently removed from the database. Their change history remains accessible through the **History of deleted sites** view.
+
+## Visit history tracking
+
+Every site has a change history that records who made each change and when. Open a site's history by clicking the **History** icon in the listing.
+
+You can filter the history log by:
+- **User** — narrow to actions performed by a specific admin account.
+- **Action type** — filter by Creación, Edición, Eliminación, Tag agregado, or Tag removido.
+- **Date range** — show only entries within a specific period.
+
+<Tip>
+  The **History of deleted sites** view lets you look up the full audit trail for a site even after it has been soft-deleted. Select the site from the dropdown to load its history.
+</Tip>
+
+## CSV export
+
+Admins (not editors) can export the current filtered site list to a CSV file.
+
+<Steps>
+  <Step title="Apply filters">
+    Use the filters in the site listing to narrow down the sites you want to export.
+  </Step>
+  <Step title="Click Export CSV">
+    Click the **Export CSV** button. The file downloads immediately with a timestamp in its name (e.g., `sitios_20260415_1430.csv`).
+  </Step>
+</Steps>
+
+The CSV file includes: ID, name, brief description, city, province, conservation status, registration date, latitude, longitude, and tags.
+
+<Info>
+  Requires the `site_export` permission. This permission is available to the **admin** role only.
+</Info>
+
+## Required permissions summary
+
+<AccordionGroup>
+  <Accordion title="site_index — view site listing">
+    Required to access the site management section and see the list of sites. Granted to editors and admins.
+  </Accordion>
+  <Accordion title="site_new — create sites">
+    Required to open the creation form and save new sites. Granted to editors and admins.
+  </Accordion>
+  <Accordion title="site_update — edit sites and manage images">
+    Required to open the edit form, update site fields, upload images, and replace or delete images. Granted to editors and admins.
+  </Accordion>
+  <Accordion title="site_destroy — delete sites">
+    Required to soft-delete a site. Granted to admins only.
+  </Accordion>
+  <Accordion title="site_history_view — view change history">
+    Required to view the change history log for a site, including the deleted-sites history. Granted to editors and admins.
+  </Accordion>
+  <Accordion title="site_export — export CSV">
+    Required to download the site listing as a CSV file. Granted to admins only.
+  </Accordion>
+</AccordionGroup>

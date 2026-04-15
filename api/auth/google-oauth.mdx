@@ -1,0 +1,116 @@
+---
+title: "Authenticate with Google OAuth"
+description: "Redirect users to GET /api/auth/google to start Google sign-in. The backend exchanges the code, creates the account, and sets a session cookie on success."
+---
+
+The Sitios Históricos API uses Google OAuth 2.0 to authenticate public users. You redirect the user's browser to `/api/auth/google`; after Google confirms their identity the backend creates or updates their account, sets a session cookie, and sends them back to your app.
+
+<Note>
+These endpoints drive browser-based login flows. They issue redirects, not JSON responses. Do not call them with `fetch` or `XMLHttpRequest` — navigate the browser window instead.
+</Note>
+
+---
+
+## Initiate Google login
+
+<Note>
+The portal's `authService.js` initiates login with:
+```javascript
+window.location.href = `${API_URL}/api/auth/google?redirect=${redirectTo}`
+```
+Use the same pattern in any browser client.
+</Note>
+
+```
+GET /api/auth/google
+```
+
+Redirects the user to Google's OAuth consent screen. After the user grants access, Google calls the [callback endpoint](#google-oauth-callback) automatically.
+
+### Query parameters
+
+<ParamField query="redirect" type="string" default="/">
+  The path to navigate to after a successful login. Must be a path within the portal (e.g. `/favorites`). The value is stored server-side until the callback completes.
+</ParamField>
+
+### Responses
+
+| Status | Description |
+|--------|-------------|
+| `302`  | Redirect to Google's OAuth authorization URL. |
+| `302`  | Redirect to `/?error=login_failed` if the OAuth flow could not be initiated. |
+
+### Example
+
+```bash curl
+curl -i "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/auth/google?redirect=/favorites"
+```
+
+```javascript JavaScript
+// Redirect the browser to start Google login
+function loginWithGoogle(redirectTo = '/') {
+  const params = new URLSearchParams({ redirect: redirectTo })
+  window.location.href =
+    `https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/auth/google?${params}`
+}
+```
+
+---
+
+## Google OAuth callback
+
+```
+GET /api/auth/google/callback
+```
+
+This endpoint is called automatically by Google after the user grants (or denies) access. You do not call it directly.
+
+The backend:
+1. Exchanges the authorization code for tokens with Google.
+2. Reads the user's profile (`sub`, `email`, `name`, `picture`) from the ID token.
+3. Creates a new account or updates the existing one.
+4. Writes `public_user_id` into a signed, server-side session.
+5. Sets the session cookie on the response.
+6. Redirects the user to the path originally supplied via the `redirect` query parameter.
+
+### Session cookie
+
+After a successful callback the browser receives a session cookie. All subsequent authenticated API calls must include this cookie. When using `fetch`, pass `credentials: 'include'`:
+
+```javascript JavaScript
+const response = await fetch(
+  'https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/auth/me',
+  { credentials: 'include' }
+)
+```
+
+### Responses
+
+| Status | Description |
+|--------|-------------|
+| `302`  | Redirect to the portal at the path stored in `redirect_after_login`. Session cookie is set. |
+| `302`  | Redirect to `/?error=auth_failed` if token exchange or user creation fails. |
+
+<Warning>
+If the user lands on `/?error=auth_failed`, the session was not created. Display an error message and offer to retry the login flow.
+</Warning>
+
+---
+
+## Login flow overview
+
+```mermaid
+sequenceDiagram
+    participant Browser
+    participant API as Backend API
+    participant Google
+
+    Browser->>API: GET /api/auth/google?redirect=/favorites
+    API-->>Browser: 302 → Google OAuth URL
+    Browser->>Google: User grants access
+    Google-->>Browser: 302 → /api/auth/google/callback?code=…
+    Browser->>API: GET /api/auth/google/callback?code=…
+    API->>Google: Exchange code for tokens
+    Google-->>API: ID token + profile
+    API-->>Browser: 302 → /favorites (session cookie set)
+```

@@ -1,0 +1,127 @@
+---
+title: "Roles and permissions reference"
+description: "A complete reference for the four admin roles and every permission code in Sitios Históricos — what each permission unlocks and which roles carry it."
+---
+
+Sitios Históricos uses a role-based access control system. Every action in the admin panel is gated by a permission code. Permissions are bundled into roles, and each admin user account is assigned exactly one role. Understanding this system helps you decide which role to assign to each staff member.
+
+## The four roles
+
+<Tabs>
+  <Tab title="public">
+    The **public** role carries no permissions. A user assigned this role can successfully log in to the admin panel but will see an empty or restricted interface — every section that requires a permission check will be inaccessible.
+
+    Assign this role temporarily when creating an account that is not yet ready to be active.
+  </Tab>
+  <Tab title="editor">
+    The **editor** role is designed for staff who manage content. Editors can create and update historical sites, manage tags, and view (but not moderate) public reviews.
+
+    Editors cannot delete sites, export data, manage user accounts, or approve or reject reviews.
+  </Tab>
+  <Tab title="admin">
+    The **admin** role grants full content and moderation capabilities. Admins have every permission that editors have, plus the ability to delete sites, export CSV reports, manage user accounts, and fully moderate reviews (approve, reject, delete).
+  </Tab>
+  <Tab title="superadmin">
+    The **superadmin** designation (`is_admin = true`) is not a separate role in the permissions table but an additional flag on a user account. A superadmin keeps admin panel access even when `admin_maintenance_mode` is active.
+
+    A superadmin must still be assigned an appropriate role (typically **admin**) to have the usual set of permissions.
+  </Tab>
+</Tabs>
+
+## Permissions by role
+
+The table below lists every permission code in the system, what action it gates, and which roles carry it.
+
+### Site permissions
+
+| Permission code | What it allows | editor | admin |
+|---|---|:---:|:---:|
+| `site_index` | View the site listing | ✓ | ✓ |
+| `site_new` | Create a new historical site | ✓ | ✓ |
+| `site_update` | Edit a site and manage its images | ✓ | ✓ |
+| `site_destroy` | Soft-delete a site | — | ✓ |
+| `site_history_view` | View the change history log for a site | ✓ | ✓ |
+| `site_export` | Export the filtered site list to CSV | — | ✓ |
+
+### User permissions
+
+| Permission code | What it allows | editor | admin |
+|---|---|:---:|:---:|
+| `user_index` | View the user listing | — | ✓ |
+| `user_new` | Create a new admin user account | — | ✓ |
+| `user_update` | Edit, activate, or deactivate a user | — | ✓ |
+| `user_destroy` | Permanently delete a user account | — | ✓ |
+
+### Review permissions
+
+| Permission code | What it allows | editor | admin |
+|---|---|:---:|:---:|
+| `review_index` | View the review moderation listing | ✓ | ✓ |
+| `review_view` | View the detail of a single review | ✓ | ✓ |
+| `review_approve` | Approve a pending review | — | ✓ |
+| `review_reject` | Reject a review with an optional reason | — | ✓ |
+| `review_destroy` | Permanently delete a review | — | ✓ |
+
+### Tag permissions
+
+| Permission code | What it allows | editor | admin |
+|---|---|:---:|:---:|
+| `tag_index` | View the tag listing | ✓ | ✓ |
+| `tag_new` | Create a new tag | ✓ | ✓ |
+| `tag_update` | Edit an existing tag | ✓ | ✓ |
+| `tag_destroy` | Delete a tag | ✓ | ✓ |
+
+<Note>
+  The **public** role has none of the permissions listed above. The permission tables only show **editor** and **admin** because those are the roles with meaningful access.
+</Note>
+
+## How permissions gate access
+
+Every endpoint in the admin panel is decorated with a permission check. If your account's role does not include the required permission, the request is refused and you are redirected — no partial access is granted.
+
+For example, navigating to the site listing requires `site_index`. If you have the **public** role, you are redirected before the page renders. This applies equally to form submissions: an attempt to submit a site creation form without `site_new` is blocked at the server, not just hidden in the UI.
+
+## Assigning a role to a user
+
+<Steps>
+  <Step title="Navigate to User management">
+    Open the **User management** section. You need the `user_update` permission (admin role) to change roles.
+  </Step>
+  <Step title="Open the edit form">
+    Click the edit icon next to the user whose role you want to change.
+  </Step>
+  <Step title="Select the new role">
+    Use the **Role** dropdown to pick the appropriate role: **public**, **editor**, or **admin**.
+  </Step>
+  <Step title="Save">
+    Click **Save**. The new role takes effect immediately on the user's next action — no logout is required.
+  </Step>
+</Steps>
+
+<Warning>
+  Downgrading a user from **admin** to **public** will immediately revoke all of their permissions, including the ability to view any admin section. If the user is currently logged in, they will encounter permission errors on their next request.
+</Warning>
+
+## Quick reference: role comparison
+
+<AccordionGroup>
+  <Accordion title="What can an editor do?">
+    - View, create, and edit historical sites
+    - Upload, update, and delete site images
+    - View site change history
+    - Create, edit, and delete tags
+    - View the review moderation listing and individual review details
+
+    Editors **cannot** delete sites, export CSV, manage users, or approve/reject reviews.
+  </Accordion>
+  <Accordion title="What can an admin do?">
+    Everything an editor can do, plus:
+    - Soft-delete sites
+    - Export filtered site data to CSV
+    - View, create, edit, activate, deactivate, and delete user accounts
+    - Approve, reject, and delete reviews
+  </Accordion>
+  <Accordion title="What does the superadmin flag add?">
+    The `is_admin` flag bypasses the `admin_maintenance_mode` check at login. A superadmin can enter the admin panel even when maintenance mode is active for all other users. It does not grant any additional permissions beyond what the assigned role provides.
+  </Accordion>
+</AccordionGroup>

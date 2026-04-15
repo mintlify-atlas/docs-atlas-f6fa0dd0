@@ -1,0 +1,170 @@
+---
+title: "Local development setup for Sitios Históricos"
+description: "Step-by-step guide to running the Sitios Históricos Flask admin backend and Vue 3 portal side by side on your local machine using Poetry and Vite."
+---
+
+This page covers everything you need to run Sitios Históricos locally — the Flask admin backend and the Vue 3 public portal — from cloning the repository through to both servers running side by side.
+
+## Prerequisites
+
+Before you start, make sure the following are installed on your system:
+
+| Requirement | Version | Notes |
+|-------------|---------|-------|
+| Python | `>=3.11, <4.0` | Required by `pyproject.toml` |
+| Node.js | `^20.19.0` or `>=22.12.0` | Required by `portal/package.json` |
+| PostgreSQL | Any recent stable | Database for the admin backend |
+| Poetry | Latest | Python dependency and packaging manager |
+| MinIO | Any | Object storage for site images (a shared instance is pre-configured for development) |
+
+<Note>
+The development configuration points to the shared MinIO instance at `minio.proyecto2025.linti.unlp.edu.ar`. You do not need to run MinIO locally unless you want a fully offline setup.
+</Note>
+
+## Clone the repository
+
+```bash
+git clone https://github.com/Augus23/Proyecto-de-software.git
+cd Proyecto-de-software
+```
+
+The repository contains two top-level directories:
+
+- `admin/` — Flask backend (admin panel + REST API)
+- `portal/` — Vue 3 frontend (public portal)
+
+---
+
+## Backend setup
+
+<Steps>
+  <Step title="Enter the admin directory">
+    ```bash
+    cd admin
+    ```
+  </Step>
+
+  <Step title="Install dependencies with Poetry">
+    Poetry reads `pyproject.toml` and installs all runtime and dev dependencies into an isolated virtual environment.
+
+    ```bash
+    poetry install
+    ```
+
+    Key dependencies installed include Flask 3.x, flask-session, flask-sqlalchemy-lite, psycopg2-binary, minio, flask-cors, and authlib.
+  </Step>
+
+  <Step title="Create the database">
+    Create a PostgreSQL database named `grupo07` (or whatever you set `DB_NAME` to). The default development credentials are `postgres` / `admin` on `localhost:5432`.
+
+    ```bash
+    createdb -U postgres grupo07
+    ```
+
+    <Tip>
+    You can override any of these defaults with environment variables. See the [Configuration](/deployment/configuration) page for the full list.
+    </Tip>
+  </Step>
+
+  <Step title="Initialise and seed the database">
+    Drop and recreate all tables, then populate them with roles, permissions, and sample data:
+
+    ```bash
+    poetry run flask reset-db
+    poetry run flask seed-db
+    ```
+
+    See [Database management](/deployment/database) for details on what `seed-db` creates.
+  </Step>
+
+  <Step title="Start the Flask development server">
+    <CodeGroup>
+
+    ```bash Poetry run
+    poetry run flask run
+    ```
+
+    ```bash Activated virtualenv
+    flask run
+    ```
+
+    </CodeGroup>
+
+    Flask starts at `http://localhost:5000` by default. The `FLASK_APP` environment variable is resolved automatically from `pyproject.toml`'s package configuration.
+
+    <Note>
+    The default environment is `development`. Set `FLASK_ENV=production` to load `ProductionConfig` instead.
+    </Note>
+  </Step>
+</Steps>
+
+---
+
+## Frontend setup
+
+<Steps>
+  <Step title="Enter the portal directory">
+    ```bash
+    cd portal
+    ```
+
+    (Run this from the repository root, or navigate back with `cd ../portal` if you are still in `admin/`.)
+  </Step>
+
+  <Step title="Install Node dependencies">
+    ```bash
+    npm install
+    ```
+
+    This installs Vue 3, vue-router, Leaflet, Vite, and all dev tooling listed in `package.json`.
+  </Step>
+
+  <Step title="Start the Vite development server">
+    ```bash
+    npm run dev
+    ```
+
+    Vite starts at `http://localhost:5173` with hot module replacement enabled.
+  </Step>
+</Steps>
+
+The portal auto-detects which API to target based on the browser's hostname. On `localhost` it points to `http://127.0.0.1:5000`. No `.env` file is needed for local development.
+
+---
+
+## Running both together
+
+Open two terminal windows from the repository root and run the backend and frontend in parallel:
+
+<Tabs>
+  <Tab title="Terminal 1 — Backend">
+    ```bash
+    cd admin
+    poetry run flask run
+    ```
+  </Tab>
+  <Tab title="Terminal 2 — Frontend">
+    ```bash
+    cd portal
+    npm run dev
+    ```
+  </Tab>
+</Tabs>
+
+Once both are running:
+
+- **Admin panel** — `http://localhost:5000`
+- **Public portal** — `http://localhost:5173`
+
+<Warning>
+CORS is configured in `DevelopmentConfig` to allow requests from `http://localhost:5173` and `http://127.0.0.1:5173`. If you change the Vite port, you will need to update `CORS_ORIGINS` in `config.py` or override it via environment variable.
+</Warning>
+
+## Other useful commands
+
+| Command | Description |
+|---------|-------------|
+| `npm run build` | Compile and minify the portal for production |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint with auto-fix on the portal source |
+| `npm run format` | Run Prettier on `portal/src/` |

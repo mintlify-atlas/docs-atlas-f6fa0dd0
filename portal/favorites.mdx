@@ -1,0 +1,93 @@
+---
+title: "Saving and managing favorite historical sites"
+description: "Save sites to your favorites list, view saved sites on the Mis Favoritos page, filter the browser by favorites, and remove sites from your favorites list."
+---
+
+Sitios Históricos lets you save any site to a personal favorites list. You can then browse your saved sites from a dedicated page or filter the main site browser to show only your favorites. This page explains how the favorites feature works.
+
+<Note>
+Favorites require you to be signed in. Clicking the heart button while signed out starts the Google sign-in flow and returns you to the same page afterward.
+</Note>
+
+## Saving a site to favorites
+
+There are two places where you can add a site to your favorites:
+
+<Tabs>
+  <Tab title="From a site card">
+    Every site card in the browser and on the home page has a heart button in the top-right corner of the card image. The button shows a white heart (🤍) when the site is not saved and a red heart (❤️) when it is saved.
+
+    Click the heart button to toggle the favorite state. The page reloads to reflect the change.
+  </Tab>
+  <Tab title="From the site detail page">
+    On a site's detail page, the heart button appears in the **site header**, next to the site name and location. The behavior is the same: click once to save, click again to unsave.
+  </Tab>
+</Tabs>
+
+## Viewing your favorites list
+
+Navigate to **Mis favoritos** at `/favoritos`. The page shows all sites you have saved as cards in a responsive grid — the same card layout used in the main site browser.
+
+Each card displays the site name, city and province, average rating, conservation state, and tags. Click any card to open the site's full detail page.
+
+If you have not saved any sites yet, the page shows an empty state with a link to **Explorar sitios** that takes you back to the site browser.
+
+The favorites list is paginated. Use the **← Anterior** and **Siguiente →** buttons at the bottom to navigate pages. The total number of saved sites is shown between the buttons.
+
+## Filtering the site browser by favorites
+
+In the main site browser (`/sitios`), open the filter panel and click the **Favoritos** toggle button. When active, the button turns red and its label changes to "Solo favoritos". The results grid then shows only sites you have marked as favorites.
+
+<Steps>
+  <Step title="Open the filter panel">
+    Click **Ver filtros** in the toolbar (on desktop the panel is always visible in the sidebar).
+  </Step>
+  <Step title="Activate the favorites filter">
+    Click the heart toggle button in the filter panel. It turns red and displays "Solo favoritos".
+  </Step>
+  <Step title="Apply the filter">
+    Click **Aplicar** or wait for the automatic reload. The results now show only your saved sites.
+  </Step>
+  <Step title="Combine with other filters">
+    You can use the favorites filter together with city, province, tags, sort order, and map search to narrow down your saved sites further.
+  </Step>
+</Steps>
+
+<Tip>
+You can also reach the favorites-filtered view directly from the home page. If you are signed in, a **Mis favoritos** section appears on the home page with a "Ver todos" link that opens the site browser filtered to your favorites.
+</Tip>
+
+## Removing a site from favorites
+
+<Tabs>
+  <Tab title="From a site card">
+    Click the red heart button (❤️) on any site card to remove the site from your favorites. The heart turns white (🤍) and the page reloads.
+  </Tab>
+  <Tab title="From the site detail page">
+    Click the red heart button in the site header to remove the site from your favorites.
+  </Tab>
+  <Tab title="From Mis favoritos">
+    On the `/favoritos` page, click the heart button on any card. The site is removed and the list reloads. If the page becomes empty after the removal, the empty state is shown with a link to explore more sites.
+  </Tab>
+</Tabs>
+
+<AccordionGroup>
+  <Accordion title="Do my favorites sync across devices?">
+    Yes. Favorites are stored server-side and linked to your account, so they are available on any device where you sign in with the same Google account.
+  </Accordion>
+  <Accordion title="Is there a limit to how many sites I can save?">
+    There is no documented limit. You can save as many sites as you like.
+  </Accordion>
+  <Accordion title="Why did the page reload when I clicked the heart button?">
+    The site card refreshes the page after toggling a favorite to ensure the heart icon state is consistent across all cards on the page.
+  </Accordion>
+</AccordionGroup>
+
+<CardGroup cols={2}>
+  <Card title="Browsing sites" icon="list" href="/portal/browsing-sites">
+    Filter the site browser to show only your favorites.
+  </Card>
+  <Card title="Authentication" icon="key" href="/portal/authentication">
+    Sign in with Google to enable favorites.
+  </Card>
+</CardGroup>

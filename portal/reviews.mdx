@@ -1,0 +1,108 @@
+---
+title: "Reading and writing reviews on historical sites"
+description: "Read approved reviews, submit your own star rating and comment, track moderation status, and manage your reviews from the Mis Reseñas page in Sitios Históricos."
+---
+
+Sitios Históricos lets authenticated users leave a review on any historical site. Reviews go through a moderation step before appearing publicly. This page covers how to read reviews, write one, understand the moderation states, and manage your own reviews.
+
+## Reading approved reviews
+
+Approved reviews appear on every site's detail page in the **Reseñas** section. Each review card shows:
+
+- The reviewer's display name
+- A star rating from 1 to 5 (★ filled, ☆ empty) with a numeric score such as **4/5**
+- The full review text
+- The submission date
+
+Reviews are paginated with **Anterior** and **Siguiente** buttons. The list shows only reviews with an **Aprobada** (approved) status — pending and rejected reviews are not visible to other users.
+
+## Writing a review
+
+<Note>
+You must be signed in to write a review. See [Authentication](/portal/authentication) if you need help signing in.
+</Note>
+
+<Steps>
+  <Step title="Open the site detail page">
+    Navigate to the site you want to review. The review form appears in the **Reseñas** section, above the list of approved reviews.
+  </Step>
+  <Step title="Select a score">
+    Use the **Puntuación** dropdown to pick a score from 1 to 5.
+  </Step>
+  <Step title="Write your comment">
+    Type your review in the **Texto** field. The comment must be between 20 and 1,000 characters. The placeholder reads "Escribe tu reseña (20–1000 caracteres)" as a reminder.
+  </Step>
+  <Step title="Submit">
+    Click **Publicar**. If your input is valid, the review is submitted and a confirmation message is shown. The form title changes to "Esperando aprobación" to reflect the pending state.
+  </Step>
+</Steps>
+
+### Validation rules
+
+| Field | Requirement |
+|---|---|
+| Score | Integer from 1 to 5 (required) |
+| Comment | 20–1,000 characters (required) |
+
+If either field is invalid, an inline error message appears and the review is not submitted.
+
+## Moderation workflow
+
+Every new review starts as **Pendiente** (pending) and is not visible to other users until a moderator acts on it.
+
+```
+Pendiente → Aprobada  (appears publicly)
+Pendiente → Rechazada (not shown publicly)
+```
+
+<Tabs>
+  <Tab title="Pending">
+    The form shows "Su reseña está pendiente de ser aprobada." Your review is in the moderation queue and not yet visible to other users.
+  </Tab>
+  <Tab title="Approved">
+    The form title changes to "Tu reseña fue aprobada" and the info message reads "Ya publicaste una reseña." Your review now appears in the public list on the site's detail page.
+  </Tab>
+  <Tab title="Rejected">
+    The form title shows "Tu reseña fue rechazada" and the rejection reason provided by the moderator is displayed. You must delete the rejected review before you can submit a new one.
+  </Tab>
+</Tabs>
+
+## One review per user per site
+
+Each user can have at most one review per site at any time. The form enforces this:
+
+- If you already have a pending or approved review, the **Publicar** button is replaced by **Eliminar**. You cannot submit another review while one exists.
+- If your review was rejected, you must first delete it (click **Eliminar** and confirm) before the form becomes available again.
+
+<Warning>
+Deleting a review is permanent. There is no undo. If you delete an approved review, it is immediately removed from the public list.
+</Warning>
+
+## Viewing your own reviews (Mis Reseñas)
+
+The **Mis Reseñas** page at `/mis-resenas` shows all reviews you have ever submitted across all sites, including those that are still pending or were rejected. This is useful for tracking the moderation status of each review.
+
+Each review card on this page shows the site name as a link, your score, your comment text, and the submission date. You can delete any of your reviews from this page using the **Eliminar** button on the card.
+
+The page is paginated and requires sign-in. If you are not signed in, accessing `/mis-resenas` triggers the Google sign-in flow.
+
+<AccordionGroup>
+  <Accordion title="Can I edit a review after submitting it?">
+    Editing is not supported. If you want to change your review, delete the existing one and submit a new one. Note that if your original review was approved, deleting it removes it from the public list immediately.
+  </Accordion>
+  <Accordion title="Why is my approved review not showing a delete button on the site detail page?">
+    The delete button on the site detail page's review list only appears for reviews where the system identifies you as the owner (`is_owner: true`). If you do not see it, go to **Mis Reseñas** (`/mis-resenas`) where the delete button is always available for your own reviews.
+  </Accordion>
+  <Accordion title="How long does moderation take?">
+    Moderation is performed by the Sitios Históricos team. There is no fixed timeline. Check **Mis Reseñas** to see whether your review has been approved or rejected.
+  </Accordion>
+</AccordionGroup>
+
+<CardGroup cols={2}>
+  <Card title="Site details" icon="building" href="/portal/site-details">
+    Where reviews appear on a site's page.
+  </Card>
+  <Card title="Authentication" icon="key" href="/portal/authentication">
+    Sign in with Google to enable reviews.
+  </Card>
+</CardGroup>

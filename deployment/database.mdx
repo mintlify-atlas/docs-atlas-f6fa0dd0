@@ -1,0 +1,169 @@
+---
+title: "Database setup and management for Sitios Históricos"
+description: "PostgreSQL requirements, flask reset-db and flask seed-db commands, and a complete breakdown of roles, permissions, and sample data created by the seeder."
+---
+
+This page covers PostgreSQL setup, the two Flask CLI commands that manage the database schema and seed data, and a reference for everything the seeder creates.
+
+## PostgreSQL requirements
+
+Sitios Históricos requires a running PostgreSQL instance. The SQLAlchemy driver is `psycopg2-binary`, which works with any recent PostgreSQL version.
+
+For local development the default connection parameters are:
+
+| Parameter | Default |
+|-----------|---------|
+| Host | `localhost` |
+| Port | `5432` |
+| Database | `grupo07` |
+| Username | `postgres` |
+| Password | `admin` |
+
+Create the database before running any Flask commands:
+
+```bash
+createdb -U postgres grupo07
+```
+
+<Tip>
+Override any connection parameter with environment variables (`DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_NAME`) or set `DATABASE_URL` for production. See [Configuration](/deployment/configuration) for details.
+</Tip>
+
+---
+
+## `flask reset-db`
+
+Drops all existing tables from the `public` schema using `DROP TABLE … CASCADE`, then recreates them from the SQLAlchemy model metadata.
+
+```bash
+poetry run flask reset-db
+```
+
+<Warning>
+This command is **destructive**. All data in the database is permanently deleted. Do not run it against a production database unless you intend to wipe it.
+</Warning>
+
+The command:
+
+1. Queries `pg_tables` for every table in the `public` schema.
+2. Drops each table with `CASCADE` to handle foreign key constraints.
+3. Calls `Base.metadata.create_all()` to recreate all tables from the current model definitions.
+
+Tables recreated include `users`, `sitios`, `tags`, `sitio_tags`, `images`, `favoritos`, `flags`, `roles`, `permisos`, and their join tables.
+
+---
+
+## `flask seed-db`
+
+Populates an empty database with the minimum data required to use the application: feature flags, permissions, roles, sample users, sample historical sites, tags, and reviews.
+
+```bash
+poetry run flask seed-db
+```
+
+Run this immediately after `flask reset-db` when setting up a fresh environment:
+
+```bash
+poetry run flask reset-db && poetry run flask seed-db
+```
+
+---
+
+## What the seeder creates
+
+### Feature flags
+
+| `code` | `name` | Default value |
+|--------|--------|---------------|
+| `admin_maintenance_mode` | Modo mantenimiento de administración | `false` |
+| `portal_maintenance_mode` | Modo mantenimiento de portal web | `false` |
+| `reviews_enabled` | Reseñas habilitadas | `true` |
+
+### Permissions
+
+The seeder registers 18 permissions covering four resource domains:
+
+<AccordionGroup>
+  <Accordion title="User permissions">
+    | Code | Description |
+    |------|-------------|
+    | `user_index` | List users |
+    | `user_new` | Create users |
+    | `user_update` | Edit users |
+    | `user_destroy` | Delete users |
+  </Accordion>
+  <Accordion title="Site permissions">
+    | Code | Description |
+    |------|-------------|
+    | `site_index` | List sites |
+    | `site_new` | Create sites |
+    | `site_update` | Edit sites |
+    | `site_destroy` | Delete sites |
+    | `site_history_view` | View site change history |
+    | `site_export` | Export site data |
+  </Accordion>
+  <Accordion title="Review permissions">
+    | Code | Description |
+    |------|-------------|
+    | `review_index` | List reviews |
+    | `review_view` | View individual reviews |
+    | `review_approve` | Approve pending reviews |
+    | `review_reject` | Reject pending reviews |
+    | `review_destroy` | Delete reviews |
+  </Accordion>
+  <Accordion title="Tag permissions">
+    | Code | Description |
+    |------|-------------|
+    | `tag_index` | List tags |
+    | `tag_new` | Create tags |
+    | `tag_update` | Edit tags |
+    | `tag_destroy` | Delete tags |
+  </Accordion>
+</AccordionGroup>
+
+### Roles and their permissions
+
+Three roles are created. Every authenticated user is assigned exactly one role.
+
+| Role | Permissions granted |
+|------|---------------------|
+| `public` | None (read-only portal access) |
+| `editor` | `site_index`, `site_new`, `site_update`, `site_history_view`, `tag_index`, `tag_new`, `tag_update`, `tag_destroy`, `review_index`, `review_view` |
+| `admin` | All of the above, plus `user_index`, `user_new`, `user_update`, `user_destroy`, `site_destroy`, `site_export`, `review_approve`, `review_reject`, `review_destroy` |
+
+<Note>
+A fourth privilege level, **system admin** (`is_admin = True`), is a boolean flag on the `User` model rather than a role. System admins can access the admin panel even when `admin_maintenance_mode` is enabled.
+</Note>
+
+### Sample users
+
+| Email | Role | `is_admin` | Password |
+|-------|------|-----------|----------|
+| `example@a.com` | `public` | `false` | `123` |
+| `example2@a.com` | `editor` | `false` | `123` |
+| `example3@a.com` | `admin` | `false` | `123` |
+| `example4@a.com` | `public` | `true` | `123` |
+
+<Warning>
+These seed passwords are intentionally trivial. Never use seed data credentials in an environment that is accessible from the internet.
+</Warning>
+
+### Sample historical sites
+
+Five sites are seeded, all in Argentina:
+
+| Name | City | Province | Category | Visible |
+|------|------|----------|----------|---------|
+| Casa Rosada | Buenos Aires | Buenos Aires | Edificio histórico | Yes |
+| Obelisco | Buenos Aires | Buenos Aires | Monumento | Yes |
+| Teatro Colón | Buenos Aires | Buenos Aires | Teatro | No |
+| Museo Moderno | La Plata | Buenos Aires | Museo | Yes |
+| Plaza Nueva | Rosario | Santa Fe | Plaza | Yes |
+
+### Tags
+
+Three tags are seeded: `Histórico`, `Cultural`, and `Arquitectura`.
+
+### Sample reviews
+
+Three reviews are seeded against `Casa Rosada` and `Obelisco` using the sample users above.

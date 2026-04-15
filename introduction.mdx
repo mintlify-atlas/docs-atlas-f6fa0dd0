@@ -1,0 +1,56 @@
+---
+title: "Sitios Históricos: discover Argentina's heritage"
+description: "Sitios Históricos lets you discover, review, and manage Argentina's historical sites. Browse with an interactive map, write reviews, and save favorites."
+---
+
+Sitios Históricos is a web platform built for anyone curious about Argentina's cultural and historical landmarks. The public portal lets you search thousands of historical sites by name, location, or category — and contribute your own reviews. The admin panel gives editors and moderators the tools to manage site content, approve reviews, and keep the platform running smoothly.
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Get up and running with the portal in minutes
+  </Card>
+  <Card title="Browse sites" icon="map" href="/portal/browsing-sites">
+    Search and filter historical sites on an interactive map
+  </Card>
+  <Card title="API reference" icon="code" href="/api/sites/list">
+    Integrate with the REST API to fetch sites, reviews, and more
+  </Card>
+  <Card title="Admin panel" icon="shield" href="/admin/overview">
+    Manage sites, users, and review moderation
+  </Card>
+</CardGroup>
+
+## What you can do
+
+<CardGroup cols={2}>
+  <Card title="Search with filters" icon="magnifying-glass">
+    Filter by city, province, tags, conservation status, and geographic radius. Sort by date, rating, or visit count.
+  </Card>
+  <Card title="Interactive map" icon="location-dot">
+    Search sites visually with a Leaflet-powered map. Set a radius in metres to find sites near any point.
+  </Card>
+  <Card title="Reviews & ratings" icon="star">
+    Authenticated users can post 1–5 star reviews with comments. Reviews go through a moderation workflow before appearing publicly.
+  </Card>
+  <Card title="Favorites" icon="heart">
+    Save sites to your favorites list and filter the site browser to show only your saved places.
+  </Card>
+  <Card title="Google sign-in" icon="google">
+    Sign in with your Google account — no separate registration required.
+  </Card>
+  <Card title="REST API" icon="plug">
+    A public REST API exposes sites, reviews, and favorites for integration with other applications.
+  </Card>
+</CardGroup>
+
+## Platform overview
+
+Sitios Históricos consists of two main components:
+
+**Public portal** — A Vue 3 single-page application where end users can browse historical sites, read and write reviews, manage their favorites list, and authenticate via Google OAuth.
+
+**Admin backend** — A Flask application that serves both the admin panel (HTML templates with role-based access) and the REST API consumed by the portal. Administrators manage site content, moderate reviews, configure feature flags, and manage user roles.
+
+<Note>
+The public portal and admin backend communicate exclusively through the REST API documented in the [API Reference](/api/sites/list) tab. The portal never directly accesses the database.
+</Note>

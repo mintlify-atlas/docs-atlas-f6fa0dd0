@@ -1,0 +1,93 @@
+---
+title: "Admin panel overview"
+description: "An introduction to the Sitios Históricos admin panel: who it is for, the four admin roles, the main sections, how to log in, and maintenance mode flags."
+---
+
+The Sitios Históricos admin panel is the back-office interface used by editors and administrators to manage the content that appears on the public portal. From here you can create and publish historical sites, approve visitor reviews, manage user accounts, and control platform-wide feature flags — all without touching code or a database.
+
+## Who the admin panel is for
+
+The admin panel is accessible only to staff users created directly in the system (email and password authentication). Public visitors who registered through Google OAuth cannot access it. Any staff account must be assigned one of the four roles described below before it can perform meaningful actions.
+
+## Roles
+
+<Tabs>
+  <Tab title="public">
+    The **public** role is the default assigned to newly created accounts. Users with this role can log in to the admin panel but have no permissions to view or modify any data. In practice this role is a placeholder — assign **editor** or **admin** before the account becomes useful.
+  </Tab>
+  <Tab title="editor">
+    **Editors** can manage site content and tags, and can view reviews submitted by the public. They cannot approve or reject reviews, cannot manage user accounts, and cannot export data to CSV.
+
+    Permissions: `site_index`, `site_new`, `site_update`, `site_history_view`, `tag_index`, `tag_new`, `tag_update`, `tag_destroy`, `review_index`, `review_view`.
+  </Tab>
+  <Tab title="admin">
+    **Admins** have the full set of content and moderation permissions. They can do everything an editor can do, plus approve and reject reviews, delete sites, export CSV reports, and manage user accounts.
+
+    Permissions: all editor permissions, plus `site_destroy`, `site_export`, `user_index`, `user_new`, `user_update`, `user_destroy`, `review_approve`, `review_reject`, `review_destroy`.
+  </Tab>
+  <Tab title="superadmin">
+    **Superadmins** (`is_admin = true`) are a special designation that exists independently of the role system. A superadmin retains access to the admin panel even when the admin maintenance flag is active, allowing them to perform emergency maintenance without locking themselves out.
+
+    <Note>The superadmin flag (`is_admin`) is set at the database level or by another superadmin. It does not replace the role — the account still needs an appropriate role for day-to-day permissions.</Note>
+  </Tab>
+</Tabs>
+
+## Main sections
+
+<CardGroup cols={2}>
+  <Card title="Site management" icon="landmark" href="/admin/managing-sites">
+    Create, edit, publish, and soft-delete historical sites. Upload images to MinIO storage, assign tags, and export filtered lists to CSV.
+  </Card>
+  <Card title="User management" icon="users" href="/admin/managing-users">
+    Create admin accounts, assign roles, and activate or deactivate staff users.
+  </Card>
+  <Card title="Review moderation" icon="star" href="/admin/review-moderation">
+    Review the queue of public-submitted ratings. Approve, reject with a reason, or permanently delete reviews.
+  </Card>
+  <Card title="Tags" icon="tag" href="/admin/managing-sites#tags">
+    Manage the taxonomy of tags that can be applied to sites. Slugs are generated automatically from the tag name.
+  </Card>
+  <Card title="Feature flags" icon="toggle-left" href="/admin/overview#feature-flags">
+    Toggle system-wide flags to enable or disable maintenance mode and the public review feature.
+  </Card>
+</CardGroup>
+
+## Logging in
+
+<Steps>
+  <Step title="Navigate to the login page">
+    Open the admin panel URL in your browser. You will see an email and password form.
+  </Step>
+  <Step title="Enter your credentials">
+    Type your email address and password. These are the credentials set when your account was created — not your Google account.
+  </Step>
+  <Step title="Access the dashboard">
+    If your credentials are correct and your account is active, you are redirected to the admin home page. If maintenance mode is active and you are not a superadmin, you will see a maintenance notice instead.
+  </Step>
+</Steps>
+
+<Warning>
+  If your account has been deactivated by another admin, login will be refused even with correct credentials. Contact a superadmin to reactivate your account.
+</Warning>
+
+## Feature flags
+
+Feature flags are system-wide toggles that do not require a code deployment to take effect. The three flags available are:
+
+<AccordionGroup>
+  <Accordion title="admin_maintenance_mode — Admin maintenance mode">
+    When enabled, the admin panel displays a maintenance message on the login page and blocks access for all users except superadmins. Use this when performing data migrations or urgent fixes that require the admin UI to be temporarily unavailable.
+
+    You can set a custom message that appears on the login page while maintenance is active.
+  </Accordion>
+  <Accordion title="portal_maintenance_mode — Public portal maintenance mode">
+    When enabled, the public-facing portal displays a maintenance page to all visitors. This flag is independent of the admin maintenance flag — you can take the portal offline without affecting admin access.
+  </Accordion>
+  <Accordion title="reviews_enabled — Reviews enabled">
+    Controls whether public users can create and view reviews on site detail pages. Disabling this flag hides the review form and existing reviews on the portal. Reviews already in the moderation queue remain visible in the admin panel regardless of this flag.
+  </Accordion>
+</AccordionGroup>
+
+<Tip>
+  To toggle a flag, navigate to the **Feature flags** section, flip the switch for the flag you want to change, and optionally enter a message that will be shown to users during the maintenance period.
+</Tip>

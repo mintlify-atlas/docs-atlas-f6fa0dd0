@@ -1,0 +1,115 @@
+{
+  "projectType": "saas",
+  "projectName": "Sitios Históricos",
+  "projectDescription": "A full-stack platform for discovering, reviewing, and managing historical sites in Argentina, with a public Vue portal and a role-based Flask admin backend.",
+  "theme": "almond",
+  "primaryColor": "#C0392B",
+  "lightColor": "#F5E6E4",
+  "darkColor": "#7B241C",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Public Portal",
+            "pages": [
+              "portal/browsing-sites",
+              "portal/site-details",
+              "portal/reviews",
+              "portal/favorites",
+              "portal/authentication"
+            ]
+          },
+          {
+            "group": "Admin Panel",
+            "pages": [
+              "admin/overview",
+              "admin/managing-sites",
+              "admin/managing-users",
+              "admin/roles-permissions",
+              "admin/review-moderation"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "deployment/setup",
+              "deployment/configuration",
+              "deployment/database"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Authentication",
+            "pages": [
+              "api/auth/google-oauth",
+              "api/auth/session"
+            ]
+          },
+          {
+            "group": "Sites",
+            "pages": [
+              "api/sites/list",
+              "api/sites/detail"
+            ]
+          },
+          {
+            "group": "Reviews",
+            "pages": [
+              "api/reviews/list",
+              "api/reviews/create",
+              "api/reviews/my-reviews"
+            ]
+          },
+          {
+            "group": "Favorites",
+            "pages": [
+              "api/favorites/list",
+              "api/favorites/manage"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Browse and search historical sites across Argentina with text, tag, location, and geo-radius filters",
+    "Interactive map-based search using Leaflet with configurable radius",
+    "Paginated site listings with sorting by date, rating, and visit count",
+    "User reviews with 1-5 star rating, comment validation, and moderation workflow (Pending/Approved/Rejected)",
+    "Google OAuth authentication for public users",
+    "Favorites system — mark, list, and filter sites by saved favorites",
+    "Role-based admin panel with roles: public, editor, admin, superadmin",
+    "Site management: create, edit, delete, tag, upload images (MinIO storage), and track visit history",
+    "Feature flags for maintenance mode (admin panel and portal independently toggleable)",
+    "CSV export of sites, review moderation dashboard, user management"
+  ],
+  "publicApiSurface": [
+    "GET /api/sites — list sites with filters and pagination",
+    "GET /api/sites/<id> — get site details",
+    "GET /api/sites/<id>/reviews — list approved reviews for a site",
+    "POST /api/sites/<id>/reviews — create a review (authenticated)",
+    "GET /api/sites/<id>/reviews/me — get current user's review for a site",
+    "GET /api/sites/reviews/me — list all reviews by current user",
+    "GET /api/me/favorites — list authenticated user's favorite sites",
+    "GET /api/sites/<id>/favorite — check if site is favorited",
+    "PUT /api/sites/<id>/favorite — add site to favorites",
+    "DELETE /api/sites/<id>/favorite — remove site from favorites",
+    "GET /api/auth/google — initiate Google OAuth login",
+    "GET /api/auth/google/callback — OAuth callback",
+    "GET /api/auth/me — get current authenticated user",
+    "POST /api/auth/logout — logout current user"
+  ]
+}

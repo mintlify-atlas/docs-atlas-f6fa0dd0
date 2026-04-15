@@ -1,80 +1,224 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Start using Sitios Históricos in 5 minutes"
+description: "Sign in with Google, browse Argentina's historical sites, read and write reviews, and save favorites — or call the REST API to fetch sites programmatically."
 ---
 
-## Get started in three steps
+Sitios Históricos is a web platform for discovering and reviewing historical landmarks across Argentina. This page walks you through the five core actions every portal user needs to know — from signing in for the first time to calling the REST API programmatically.
 
-Get your documentation site running locally and make your first customization.
+<Tabs>
+  <Tab title="Portal user">
 
-### Step 1: Set up your local environment
+## How to use the portal
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<Steps>
+  <Step title="Sign in with Google">
+    Sitios Históricos uses Google OAuth — there is no separate account or password to create.
 
-### Step 2: Deploy your changes
+    1. Open the portal at [https://grupo07.proyecto2025.linti.unlp.edu.ar](https://grupo07.proyecto2025.linti.unlp.edu.ar).
+    2. Click **Sign in with Google** in the navigation bar.
+    3. Choose your Google account and grant the requested permissions (name, email, and profile picture).
+    4. You are redirected back to the portal and signed in automatically.
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    <Note>
+      The platform requests only your Google profile — openid, email, and profile scopes. No posting or account access is ever requested.
+    </Note>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    Signing in is required to write reviews and save favorites. Browsing and searching sites is available without an account.
+  </Step>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Browse and search historical sites">
+    From the home page, navigate to **Sitios** (the sites listing) to see the full catalogue.
 
-### Step 3: Go live
+    You can narrow results using any combination of filters:
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    | Filter | How to use |
+    |--------|-----------|
+    | **Name** | Type any part of the site's name |
+    | **City** | Filter to a specific city |
+    | **Province** | Filter to an Argentine province |
+    | **Tags** | Select one or more category tags |
+    | **Geographic radius** | Enter a latitude, longitude, and radius (50 m – 50 km) to find nearby sites |
+    | **Sort order** | Choose latest, oldest, most visited, or by star rating |
 
-## Next steps
+    <Tip>
+      Use the **map view** to search sites visually. Tap any marker on the interactive map to preview the site and open its detail page.
+    </Tip>
+  </Step>
 
-Now that you have your docs running, explore these key features:
+  <Step title="View site details">
+    Click any site card or map marker to open the detail page for that site.
+
+    The detail page shows:
+
+    - Full name, short and long description
+    - City, province, and country
+    - Geographic coordinates (latitude and longitude)
+    - Conservation status
+    - Category tags
+    - Photo gallery
+    - Average star rating and total approved review count
+    - Paginated list of approved visitor reviews
+
+    Each page visit is counted automatically, so popular sites are ranked by real traffic.
+  </Step>
+
+  <Step title="Write a review">
+    You must be signed in to submit a review. Each user can submit one review per site.
+
+    1. Open a site's detail page.
+    2. Scroll to the **Reviews** section and click **Write a review**.
+    3. Select a star rating between **1 and 5**.
+    4. Write a comment between **20 and 1,000 characters**.
+    5. Submit the form.
+
+    <Warning>
+      Reviews are not published immediately. Each review enters a moderation queue and is only visible to other users once a moderator approves it.
+    </Warning>
+
+    Once your review is approved, it appears in the site's public review list along with the average rating.
+  </Step>
+
+  <Step title="Save a favorite">
+    You must be signed in to save favorites.
+
+    1. Open any site's detail page.
+    2. Click the **heart** icon (or **Save to favorites** button) near the site title.
+    3. The icon fills to confirm the site is saved.
+
+    To view all your saved sites, click **Favoritos** in the navigation menu. From there you can also remove any site from your favorites list by clicking the filled heart icon again.
+
+    <Tip>
+      In the site listing, enable the **Show only favorites** toggle to filter the full catalogue down to just your saved places.
+    </Tip>
+  </Step>
+</Steps>
+
+## What to explore next
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Browse sites" icon="map" href="/portal/browsing-sites">
+    Detailed guide to search filters, map view, and sort options
+  </Card>
+  <Card title="Reviews" icon="star" href="/portal/reviews">
+    Moderation workflow, review rules, and how ratings are calculated
+  </Card>
+  <Card title="Favorites" icon="heart" href="/portal/favorites">
+    Managing your saved sites and filtering by favorites
+  </Card>
+  <Card title="Authentication" icon="google" href="/portal/authentication">
+    How Google OAuth works and session handling
+  </Card>
 </CardGroup>
 
+  </Tab>
+
+  <Tab title="API developer">
+
+## Call the API
+
+The Sitios Históricos backend exposes a REST API at `https://admin-grupo07.proyecto2025.linti.unlp.edu.ar`. The sites listing endpoint is public — no authentication token is required.
+
+### List historical sites
+
+<CodeGroup>
+
+```bash curl
+curl -s "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/sites?page=1&per_page=12&order_by=latest"
+```
+
+```bash curl with filters
+curl -s "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/sites?city=La%20Plata&province=Buenos%20Aires&order_by=rating-5-1&per_page=5"
+```
+
+</CodeGroup>
+
+**Response shape**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Casa de Gobierno de La Plata",
+      "short_description": "Seat of the Buenos Aires provincial government.",
+      "description": "...",
+      "city": "La Plata",
+      "province": "Buenos Aires",
+      "country": "AR",
+      "lat": -34.9215,
+      "long": -57.9545,
+      "tags": ["government", "architecture"],
+      "state_of_conservation": "Bueno",
+      "puntaje_promedio": 4.3,
+      "visitas": 812,
+      "reviews_count": 7,
+      "images": [
+        {
+          "id": 3,
+          "url": "sitios/1/facade.jpg",
+          "title": "Main facade",
+          "description": null,
+          "order": 1,
+          "portrait": true
+        }
+      ],
+      "inserted_at": "2024-08-01T12:00:00Z",
+      "updated_at": "2025-03-15T09:30:00Z"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 12,
+    "total": 148
+  }
+}
+```
+
+### Supported query parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `page` | integer | Page number (default: `1`) |
+| `per_page` | integer | Items per page (default: `12`) |
+| `name` | string | Filter by site name |
+| `city` | string | Filter by city |
+| `province` | string | Filter by province |
+| `tags` | string | Comma-separated tag slugs |
+| `order_by` | string | `latest`, `oldest`, `popular`, `popular_desc`, `rating-5-1`, `rating-1-5`, `nombre_asc`, `nombre_desc` |
+| `lat` | float | Latitude for geographic search |
+| `long` | float | Longitude for geographic search |
+| `radius` | float | Search radius in metres (50–50 000) |
+
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  Geographic search requires all three of `lat`, `long`, and `radius`. If any one is missing, the geo filter is ignored.
 </Note>
+
+### Retrieve a single site
+
+```bash
+curl -s "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/sites/1"
+```
+
+Each request to this endpoint increments the site's visit counter.
+
+### Endpoints that require authentication
+
+Reviews and favorites endpoints require a valid session cookie obtained via the Google OAuth flow. See the [API Reference](/api/auth/google-oauth) for full details.
+
+<CardGroup cols={2}>
+  <Card title="Sites API" icon="list" href="/api/sites/list">
+    Full parameter reference and response schema
+  </Card>
+  <Card title="Reviews API" icon="star" href="/api/reviews/create">
+    Submit and retrieve reviews via the API
+  </Card>
+  <Card title="Favorites API" icon="heart" href="/api/favorites/manage">
+    Add, remove, and list favorites programmatically
+  </Card>
+  <Card title="Auth API" icon="lock" href="/api/auth/google-oauth">
+    Google OAuth flow and session management
+  </Card>
+</CardGroup>
+
+  </Tab>
+</Tabs>

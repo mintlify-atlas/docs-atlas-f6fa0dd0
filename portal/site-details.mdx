@@ -1,0 +1,79 @@
+---
+title: "Viewing a historical site detail page"
+description: "See what Sitios Históricos shows on a site detail page: full description, photo gallery, location map, tags, average rating, and approved community reviews."
+---
+
+Every historical site in Sitios Históricos has a dedicated detail page where you can read a full description, view photos, check the location on a map, explore tags, and read community reviews. This page explains what you will find there and how to navigate it.
+
+## Opening a site's detail page
+
+Click any site card in the site browser or on the home page. The card is clickable anywhere except the heart (favorites) button. The URL changes to `/sitios/:id` and the full detail page loads.
+
+To go back to the list, click **← Volver al listado** at the top of the page. The portal restores your previous search query and filters automatically.
+
+## Site header
+
+The header displays:
+
+- **Name** — the site's full title.
+- **City and province** — location shown as "City — Province".
+- **State of conservation** — a label describing the site's current physical condition (e.g. *Bueno*, *Regular*, *En restauración*).
+- **Favorite button** — a heart icon in the header that lets you save or unsave the site. Requires sign-in.
+
+## Images
+
+If the site has photos, a large cover image is shown first, followed by a scrollable image carousel for any additional photos. Portrait-oriented images are selected as the cover automatically.
+
+If no images have been uploaded, the section shows a placeholder message instead.
+
+## Description
+
+The description section shows a short summary and the full descriptive text for the site. Long descriptions are shown in full with no truncation.
+
+## Location map
+
+An embedded Leaflet map shows the exact geographic position of the site with a marker. You can pan and zoom the map directly on the detail page.
+
+## Tags
+
+The **Tags** section lists all tags associated with the site as clickable chips. Clicking a tag navigates to the site browser pre-filtered to that tag, so you can find other sites with the same classification.
+
+If the site has no tags, the section shows "Este sitio no tiene tags asociados."
+
+## Ratings and visit count
+
+The **SiteRating** panel shows:
+
+- **Average rating (★)** — the mean score across all approved reviews, displayed to two decimal places.
+- **Number of reviews** — the total count of approved reviews.
+- **Visit count** — how many times the site's detail page has been viewed.
+
+## Approved reviews
+
+Below the ratings panel, the **Reseñas** section lists all approved community reviews for the site. Each review card shows:
+
+- The reviewer's display name
+- A star rating (1–5) with a numeric label
+- The review text
+- The submission date
+
+Reviews are paginated. Use the **Anterior** and **Siguiente** buttons to move between pages.
+
+<Note>
+Only reviews with an **Aprobada** status are shown in the public list. Reviews that are pending moderation or have been rejected do not appear here.
+</Note>
+
+## Writing a review
+
+If you are signed in, a review form appears above the approved reviews list. If you are not signed in, you will see a prompt with a **Iniciar sesión** button that starts the Google sign-in flow and returns you to the same page afterward.
+
+See [Reviews](/portal/reviews) for full instructions on submitting and managing reviews.
+
+<CardGroup cols={2}>
+  <Card title="Reviews" icon="star" href="/portal/reviews">
+    How to write, view, and delete reviews.
+  </Card>
+  <Card title="Browsing sites" icon="list" href="/portal/browsing-sites">
+    Search and filter the site catalog.
+  </Card>
+</CardGroup>

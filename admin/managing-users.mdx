@@ -1,0 +1,105 @@
+---
+title: "Managing admin users in Sitios Históricos"
+description: "Create, assign roles to, and activate or deactivate admin users in the Sitios Históricos admin panel. Covers the difference between admin and public accounts."
+---
+
+The **User management** section lets admins view and control all staff accounts that can access the admin panel. From here you can create new accounts, assign roles, and block or unblock users who should temporarily or permanently lose access.
+
+<Info>
+  All user management actions require the `user_index` permission to view the listing. Creating users requires `user_new`, editing and activating/deactivating requires `user_update`, and removing accounts requires `user_destroy`. These permissions are only granted to the **admin** role — editors cannot manage users.
+</Info>
+
+## Admin users vs. public users
+
+The platform has two distinct types of user accounts that share the same database table but are authenticated differently.
+
+| | Admin users | Public users |
+|---|---|---|
+| **Authentication** | Email and password | Google OAuth |
+| **Admin panel access** | Yes (if role permits) | No |
+| **Public portal access** | No | Yes |
+| **Role assigned** | public, editor, or admin | None (no role) |
+| **`is_admin` flag** | Optional (superadmin) | Never |
+
+Public users are created automatically when a visitor signs in with Google on the public portal. They cannot be created through the admin panel, and they cannot log in to the admin panel. Admins can see public user accounts in the listing, but the meaningful management actions (assign role, activate/deactivate) apply to admin accounts.
+
+## Listing users
+
+Navigate to **User management** to see a paginated list of all accounts (both admin and public). You can filter the list by name, email, role, and active status, and sort by any column.
+
+## Creating an admin user
+
+<Steps>
+  <Step title="Open the creation form">
+    Click **Create user** in the user listing. You are taken to the account creation form.
+  </Step>
+  <Step title="Fill in the account details">
+    The following fields are required:
+
+    | Field | Description |
+    |---|---|
+    | **Name** | The user's given name. |
+    | **Surname** | The user's family name. |
+    | **Email** | A unique email address used to log in. |
+    | **Password** | Initial password. The user can change it after first login. |
+    | **Role** | Select **editor**, **admin**, or leave as **public** if the account is not yet ready for access. |
+  </Step>
+  <Step title="Save the account">
+    Click **Save**. The new user is created and appears in the listing. They can log in immediately with the credentials you provided.
+  </Step>
+</Steps>
+
+<Tip>
+  Assign the correct role before handing over credentials. A user with the **public** role can log in but cannot view or change any data in the admin panel.
+</Tip>
+
+## Assigning or changing a role
+
+<Steps>
+  <Step title="Open the edit form">
+    Click the edit icon next to the user in the listing.
+  </Step>
+  <Step title="Select a new role">
+    Use the **Role** dropdown to select the desired role: public, editor, or admin.
+  </Step>
+  <Step title="Save">
+    Click **Save**. The new role takes effect immediately — the user will have the new permissions on their next page load or login.
+  </Step>
+</Steps>
+
+## Activating and deactivating users
+
+Deactivating a user prevents them from logging in without permanently deleting their account. This is useful for staff who are temporarily off-boarded or whose access needs to be suspended pending a review.
+
+**To deactivate a user:** click the **Block** action in the user listing next to the account. The user's `active` flag is set to `false` and they can no longer authenticate.
+
+**To reactivate a user:** click the **Unblock** action in the user listing. The `active` flag is restored to `true` and the user can log in again immediately.
+
+<Warning>
+  Deactivating your own account will lock you out of the admin panel. Ensure another admin account is available before blocking your own.
+</Warning>
+
+## Deleting a user
+
+Click the **Delete** action next to any user in the listing to permanently remove the account. This action cannot be undone.
+
+<Warning>
+  Deleting a user account requires the `user_destroy` permission. Use deactivation instead of deletion unless you are certain the account is no longer needed — deletion is irreversible.
+</Warning>
+
+## Required permissions summary
+
+<AccordionGroup>
+  <Accordion title="user_index — view user listing">
+    Required to access the user management section and see all accounts. Granted to the **admin** role only.
+  </Accordion>
+  <Accordion title="user_new — create users">
+    Required to open the creation form and save new admin accounts. Granted to the **admin** role only.
+  </Accordion>
+  <Accordion title="user_update — edit, activate, and deactivate users">
+    Required to update account details, assign roles, block, and unblock users. Granted to the **admin** role only.
+  </Accordion>
+  <Accordion title="user_destroy — delete users">
+    Required to permanently remove a user account. Granted to the **admin** role only.
+  </Accordion>
+</AccordionGroup>

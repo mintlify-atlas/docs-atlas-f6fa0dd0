@@ -1,0 +1,118 @@
+---
+title: "Browsing and searching historical sites"
+description: "Search, filter, sort, and navigate the Sitios Históricos site catalog using text search, sidebar filters, interactive map search, and pagination."
+---
+
+Sitios Históricos gives you several ways to find historical sites: a keyword search bar, a sidebar filter panel, an interactive map, and flexible sort options. This page explains how each feature works and how to combine them.
+
+## Opening the site browser
+
+Navigate to **Buscar sitios** from the main menu. The page loads the most recently added sites by default and shows a text search bar, sort control, and an interactive map.
+
+## Searching by name or description
+
+Type any part of a site's name or description into the search bar and press **Enter** or click **Buscar**. Results update immediately and the page resets to page 1.
+
+<Tip>
+The search matches against both the name and the full description, so searching for a neighborhood or historical period can surface relevant sites even if the name does not contain the term.
+</Tip>
+
+## Sorting results
+
+Use the **Ordenar** dropdown to change how results are ranked. The available options are:
+
+| Option label | Value | What it does |
+|---|---|---|
+| Más recientes | `latest` | Newest additions first (default) |
+| Más antiguos | `oldest` | Oldest additions first |
+| Nombre A→Z | `nombre_asc` | Alphabetical ascending |
+| Nombre Z→A | `nombre_desc` | Alphabetical descending |
+| Mejor puntaje | `rating-5-1` | Highest average rating first |
+| Peor puntaje | `rating-1-5` | Lowest average rating first |
+| Más visitados | `popular_desc` | Most visit count first |
+| Menos visitados | `popular` | Least visit count first |
+
+Changing the sort order resets the page to 1 and reloads the list immediately.
+
+## Using the filter panel
+
+Click **Ver filtros** to open the filter panel (on desktop screens it is always visible in the left sidebar).
+
+The filter panel contains:
+
+- **Ciudad** — type a city name (e.g. `La Plata`) to restrict results to sites in that city.
+- **Provincia** — select one of the 23 Argentine provinces from the dropdown to restrict results to that province.
+- **Tags** — a list of tag checkboxes built from the tags found in the current results. Select one or more to show only sites that carry those tags. Each tag on a site's detail page also links back to this filter.
+- **Favoritos toggle** — click the heart button to show only sites you have saved as favorites. The button turns red and displays "Solo favoritos" when active.
+
+<Note>
+The Favoritos toggle requires you to be signed in. If you are not signed in when you click it, the portal will redirect you to Google sign-in and return you to the site browser afterward.
+</Note>
+
+After adjusting the filters, click **Aplicar** to run the search, or press **Enter** in the city field.
+
+## Searching by location with the map
+
+<Steps>
+  <Step title="Open the map">
+    Click **Ver mapa** in the toolbar. An interactive Leaflet map appears above the results grid.
+  </Step>
+  <Step title="Set a search point">
+    Click anywhere on the map to drop a marker at that location, or click **Usar mi ubicación** to use your browser's GPS position.
+  </Step>
+  <Step title="Adjust the search radius">
+    Drag the **Radio (m)** slider to set the radius. The range is 100 m to 50,000 m (50 km). The current value is shown next to the slider.
+  </Step>
+  <Step title="View results">
+    The results grid updates automatically to show only sites within the selected radius. The coordinates and radius are displayed below the map as a reference.
+  </Step>
+</Steps>
+
+<Tip>
+You can combine location search with the text search and filter panel. For example, search for sites tagged "colonial" within 5 km of a point.
+</Tip>
+
+## Reading the results meta
+
+Above the results grid you will see a line like:
+
+```text
+42 resultados — página 2
+```
+
+and below it:
+
+```text
+Ordenado por: Más recientes
+```
+
+This tells you the total number of matching sites, your current page, and the active sort order.
+
+## Navigating pages
+
+The **Anterior** and **Siguiente** buttons at the bottom of the results grid let you move through pages. The current page and total page count are shown between them. Each page displays up to 12 sites.
+
+<Note>
+The pagination bar and results meta are hidden when there are no results. If no sites match your search, the page shows "No se encontraron resultados."
+</Note>
+
+## Resetting all filters
+
+Click **Limpiar** — available in both the top search bar and the filter panel — to clear every active filter at once. This resets:
+
+- The text search query
+- City and province selections
+- All selected tags
+- The favorites toggle
+- The map marker and radius
+- The sort order (back to "Más recientes")
+- The page number (back to 1)
+
+<CardGroup cols={2}>
+  <Card title="Site details" icon="building" href="/portal/site-details">
+    View all information shown on a site's detail page.
+  </Card>
+  <Card title="Favorites" icon="heart" href="/portal/favorites">
+    Save sites and filter the browser to show only your favorites.
+  </Card>
+</CardGroup>

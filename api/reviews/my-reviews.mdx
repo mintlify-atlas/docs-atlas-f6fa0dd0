@@ -1,0 +1,205 @@
+---
+title: "GET /api/sites/reviews/me and DELETE review"
+description: "List all reviews submitted by the authenticated user across all sites (all statuses), and soft-delete an existing review to allow resubmission."
+---
+
+These endpoints let authenticated users manage their own review history. Unlike the public [list endpoint](/api/reviews/list), which returns only approved reviews, these endpoints return reviews in all moderation states: **Pendiente** (Pending), **Aprobada** (Approved), and **Rechazada** (Rejected).
+
+---
+
+## List all my reviews
+
+```
+GET /api/sites/reviews/me
+```
+
+Returns a paginated list of all reviews submitted by the current user, across all historic sites, ordered by most recent first.
+
+<Note>
+Authentication is required. Include the session cookie with the request (`credentials: 'include'` in `fetch`).
+</Note>
+
+### Query parameters
+
+<ParamField query="page" type="integer" default="1">
+  Page number to return. Must be greater than or equal to 1.
+</ParamField>
+
+<ParamField query="per_page" type="integer" default="2">
+  Number of reviews per page. Accepts values between 1 and 100 inclusive.
+</ParamField>
+
+### Response
+
+**200 OK**
+
+<ResponseField name="meta" type="object" required>
+  Pagination metadata for the response.
+  <Expandable title="properties">
+    <ResponseField name="meta.page" type="integer" required>
+      Current page number.
+    </ResponseField>
+    <ResponseField name="meta.per_page" type="integer" required>
+      Number of items per page as requested.
+    </ResponseField>
+    <ResponseField name="meta.total" type="integer" required>
+      Total number of reviews by this user (all statuses, non-deleted).
+    </ResponseField>
+    <ResponseField name="meta.total_pages" type="integer" required>
+      Total number of pages given the current `per_page` value.
+    </ResponseField>
+    <ResponseField name="meta.generated_at" type="string" required>
+      ISO 8601 UTC timestamp of when the response was generated.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="items" type="object[]" required>
+  Array of review objects belonging to the current user.
+  <Expandable title="review object properties">
+    <ResponseField name="id" type="integer" required>
+      Unique review ID.
+    </ResponseField>
+    <ResponseField name="site_id" type="integer" required>
+      ID of the site this review belongs to.
+    </ResponseField>
+    <ResponseField name="site_name" type="string" required>
+      Display name of the historic site.
+    </ResponseField>
+    <ResponseField name="rating" type="integer" required>
+      Star rating from 1 to 5.
+    </ResponseField>
+    <ResponseField name="comment" type="string" required>
+      Review text body.
+    </ResponseField>
+    <ResponseField name="inserted_at" type="string" required>
+      ISO 8601 UTC timestamp of when the review was created.
+    </ResponseField>
+    <ResponseField name="is_owner" type="boolean" required>
+      Always `true` for reviews returned by this endpoint.
+    </ResponseField>
+    <ResponseField name="user_name" type="string" required>
+      Full name of the authenticated user.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Note>
+The review objects returned here share the same shape as those from [GET /api/sites/{site_id}/reviews](/api/reviews/list). The key difference is that this endpoint includes reviews of all moderation statuses, not only approved ones. Check the individual review's status via [GET /api/sites/{site_id}/reviews/me](/api/reviews/list#get-current-users-review-for-a-site) if you need the moderation state.
+</Note>
+
+### Error responses
+
+| Status | Description |
+|--------|-------------|
+| `400`  | `page` is less than 1, or `per_page` is outside the range 1–100. |
+| `401`  | Request is missing a valid session cookie. |
+| `500`  | Unexpected server error. |
+
+### Example
+
+```bash curl
+curl "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/sites/reviews/me?page=1&per_page=10" \
+  --cookie "session=<your-session-cookie>"
+```
+
+```javascript JavaScript
+const res = await fetch(
+  'https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/sites/reviews/me?page=1&per_page=10',
+  { credentials: 'include' }
+)
+const { meta, items } = await res.json()
+```
+
+```json Example response
+{
+  "meta": {
+    "page": 1,
+    "per_page": 10,
+    "total": 3,
+    "total_pages": 1,
+    "generated_at": "2024-03-15T10:30:00Z"
+  },
+  "items": [
+    {
+      "id": 31,
+      "site_id": 42,
+      "site_name": "Casa Curutchet",
+      "rating": 4,
+      "comment": "Visita muy recomendable. La arquitectura es impresionante y el guía fue excelente.",
+      "inserted_at": "2024-03-15T10:30:00Z",
+      "is_owner": true,
+      "user_name": "Carlos López"
+    },
+    {
+      "id": 18,
+      "site_id": 7,
+      "site_name": "Teatro Argentino",
+      "rating": 3,
+      "comment": "Buena visita aunque el recorrido fue algo corto para la magnitud del lugar.",
+      "inserted_at": "2024-02-28T16:45:00Z",
+      "is_owner": true,
+      "user_name": "Carlos López"
+    }
+  ]
+}
+```
+
+---
+
+## Delete a review
+
+```
+DELETE /api/sites/{site_id}/reviews/{review_id}
+```
+
+Permanently removes the authenticated user's review (soft delete). Only the author of the review can delete it. After deletion, the unique-review constraint is lifted, allowing the user to submit a new review for the same site.
+
+<Note>
+Authentication is required. Only the review's author can delete it. A successful deletion returns `204 No Content` with an empty body.
+</Note>
+
+### Path parameters
+
+<ParamField path="site_id" type="integer" required>
+  The numeric ID of the historic site the review belongs to.
+</ParamField>
+
+<ParamField path="review_id" type="integer" required>
+  The numeric ID of the review to delete.
+</ParamField>
+
+### Response
+
+**204 No Content** — The review was deleted. The response body is empty.
+
+### Error responses
+
+| Status | Code | Description |
+|--------|------|-------------|
+| `401`  | `unauthorized` | Request is missing a valid session cookie. |
+| `403`  | `forbidden` | The authenticated user is not the author of this review. |
+| `404`  | `not_found` | No review exists with the given ID on this site, or it has already been deleted. |
+| `500`  | `server_error` | Unexpected server error. |
+
+### Example
+
+```bash curl
+curl -X DELETE \
+  "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/sites/42/reviews/31" \
+  --cookie "session=<your-session-cookie>"
+```
+
+```javascript JavaScript
+const res = await fetch(
+  'https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/sites/42/reviews/31',
+  {
+    method: 'DELETE',
+    credentials: 'include'
+  }
+)
+
+if (res.status === 204) {
+  // Review deleted — user can now submit a new one
+}
+```

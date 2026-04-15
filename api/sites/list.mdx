@@ -1,0 +1,288 @@
+---
+title: "GET /api/sites — list historical sites"
+description: "Retrieve a paginated list of visible historical sites. Supports text search, city and province filters, tag filters, geo-radius search, and eight sort orders."
+---
+
+Returns a paginated list of publicly visible historical sites. You can narrow results by name, description, city, province, or tags, sort them in several ways, and run geographic proximity searches. Authentication is optional — the `favorites` filter requires a valid session.
+
+## Query parameters
+
+<ParamField query="page" type="number" default="1">
+  Page number to retrieve. Must be a positive integer.
+</ParamField>
+
+<ParamField query="per_page" type="number" default="12">
+  Number of sites to return per page.
+</ParamField>
+
+<ParamField query="name" type="string">
+  Filter by site name. Matches sites whose name contains this string (case-insensitive).
+</ParamField>
+
+<ParamField query="description" type="string">
+  Filter by site description. Matched against the full description text.
+</ParamField>
+
+<ParamField query="city" type="string">
+  Filter by city name.
+</ParamField>
+
+<ParamField query="province" type="string">
+  Filter by province name.
+</ParamField>
+
+<ParamField query="tags" type="string">
+  Comma-separated list of tag slugs to filter by. Only sites that have all specified tags are returned. Example: `iglesia,colonial`.
+</ParamField>
+
+<ParamField query="order_by" type="string" default="latest">
+  Sort order for results. Accepted values:
+
+  | Value | Description |
+  |---|---|
+  | `latest` | Most recently registered first (default) |
+  | `oldest` | Oldest registration first |
+  | `popular` | Most visited first |
+  | `popular_desc` | Least visited first |
+  | `rating-5-1` | Highest average rating first |
+  | `rating-1-5` | Lowest average rating first |
+  | `nombre_asc` | Name A → Z |
+  | `nombre_desc` | Name Z → A |
+</ParamField>
+
+<ParamField query="lat" type="number">
+  Latitude for geographic proximity search. Must be provided together with `long` and `radius` to activate geo filtering.
+</ParamField>
+
+<ParamField query="long" type="number">
+  Longitude for geographic proximity search. Must be provided together with `lat` and `radius` to activate geo filtering.
+</ParamField>
+
+<ParamField query="radius" type="number">
+  Search radius in metres. Clamped to the range **50–50000** (50 m to 50 km). Must be provided together with `lat` and `long`.
+</ParamField>
+
+<ParamField query="favorites" type="boolean">
+  When `true` (also accepted: `1`, `yes`, `on`), restricts results to sites the authenticated user has marked as favorites.
+
+  <Note>
+    The `favorites` filter is silently ignored when the request is made without an active session. Authenticate via session cookie before using this filter.
+  </Note>
+</ParamField>
+
+## Response
+
+### 200 — success
+
+<ResponseField name="data" type="object[]" required>
+  Array of site objects.
+
+  <Expandable title="site object properties">
+    <ResponseField name="id" type="number" required>
+      Unique site identifier.
+    </ResponseField>
+
+    <ResponseField name="name" type="string" required>
+      Display name of the site.
+    </ResponseField>
+
+    <ResponseField name="short_description" type="string" required>
+      Brief one-sentence description suitable for cards and previews.
+    </ResponseField>
+
+    <ResponseField name="description" type="string" required>
+      Full description of the site.
+    </ResponseField>
+
+    <ResponseField name="city" type="string" required>
+      City where the site is located.
+    </ResponseField>
+
+    <ResponseField name="province" type="string" required>
+      Province where the site is located.
+    </ResponseField>
+
+    <ResponseField name="country" type="string" required>
+      Country code. Defaults to `"AR"` (Argentina).
+    </ResponseField>
+
+    <ResponseField name="lat" type="number" required>
+      Latitude coordinate.
+    </ResponseField>
+
+    <ResponseField name="long" type="number" required>
+      Longitude coordinate.
+    </ResponseField>
+
+    <ResponseField name="tags" type="string[]" required>
+      List of tag slugs associated with the site (e.g. `["iglesia", "colonial"]`).
+    </ResponseField>
+
+    <ResponseField name="state_of_conservation" type="string" required>
+      Conservation status of the site as a free-text string.
+    </ResponseField>
+
+    <ResponseField name="inserted_at" type="string" required>
+      ISO 8601 timestamp of when the site was registered, with a `Z` suffix (UTC). Example: `"2024-03-15T14:30:00Z"`.
+    </ResponseField>
+
+    <ResponseField name="updated_at" type="string" required>
+      ISO 8601 timestamp of the most recent update, with a `Z` suffix (UTC).
+    </ResponseField>
+
+    <ResponseField name="puntaje_promedio" type="number" required>
+      Average rating across all approved reviews, on a scale of 1 to 5.
+    </ResponseField>
+
+    <ResponseField name="visitas" type="number" required>
+      Total number of times the site detail page has been viewed.
+    </ResponseField>
+
+    <ResponseField name="reviews_count" type="number" required>
+      Number of approved, non-deleted reviews for this site.
+    </ResponseField>
+
+    <ResponseField name="images" type="object[]" required>
+      Ordered list of images associated with the site.
+
+      <Expandable title="image object properties">
+        <ResponseField name="id" type="number">
+          Unique image identifier.
+        </ResponseField>
+
+        <ResponseField name="url" type="string">
+          Storage key or path for the image (e.g. `sitios/42/photo.jpg`). Resolve against your MinIO/storage base URL.
+        </ResponseField>
+
+        <ResponseField name="title" type="string">
+          Image title.
+        </ResponseField>
+
+        <ResponseField name="description" type="string">
+          Image description or caption.
+        </ResponseField>
+
+        <ResponseField name="order" type="number">
+          Display order index. Images are returned sorted ascending by this value.
+        </ResponseField>
+
+        <ResponseField name="portrait" type="boolean">
+          `true` if this image is designated as the portrait (cover) image for the site.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="meta" type="object" required>
+  Pagination metadata.
+
+  <Expandable title="properties">
+    <ResponseField name="page" type="number" required>
+      Current page number.
+    </ResponseField>
+
+    <ResponseField name="per_page" type="number" required>
+      Number of items per page.
+    </ResponseField>
+
+    <ResponseField name="total" type="number" required>
+      Total number of sites matching the current filters.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### 400 — validation error
+
+Returned when one or more query parameters fail validation.
+
+```json
+{
+  "error": {
+    "code": "invalid_query",
+    "message": "Parameter validation failed",
+    "details": ["page must be a positive integer"]
+  }
+}
+```
+
+### 500 — server error
+
+```json
+{
+  "error": {
+    "code": "server_error",
+    "message": "An unexpected error occurred"
+  }
+}
+```
+
+## Example
+
+```bash
+curl -G https://sitios.example.com/api/sites \
+  --data-urlencode "page=1" \
+  --data-urlencode "per_page=12" \
+  --data-urlencode "province=Buenos Aires" \
+  --data-urlencode "tags=iglesia,colonial" \
+  --data-urlencode "order_by=rating-5-1"
+```
+
+**Geographic proximity search** — sites within 5 km of a coordinate:
+
+```bash
+curl -G https://sitios.example.com/api/sites \
+  --data-urlencode "lat=-34.6037" \
+  --data-urlencode "long=-58.3816" \
+  --data-urlencode "radius=5000"
+```
+
+**Favorites** (requires an active session cookie):
+
+```bash
+curl -G https://sitios.example.com/api/sites \
+  --data-urlencode "favorites=true" \
+  --cookie "session=<your-session-cookie>"
+```
+
+**Example response:**
+
+```json
+{
+  "data": [
+    {
+      "id": 42,
+      "name": "Catedral Metropolitana",
+      "short_description": "La catedral más antigua de Buenos Aires.",
+      "description": "Construida en el siglo XVIII, alberga el mausoleo del General San Martín.",
+      "city": "Buenos Aires",
+      "province": "Buenos Aires",
+      "country": "AR",
+      "lat": -34.6083,
+      "long": -58.3712,
+      "tags": ["iglesia", "colonial", "mausoleo"],
+      "state_of_conservation": "Bueno",
+      "inserted_at": "2024-03-15T14:30:00Z",
+      "updated_at": "2024-11-20T09:10:00Z",
+      "puntaje_promedio": 4.7,
+      "visitas": 1532,
+      "reviews_count": 38,
+      "images": [
+        {
+          "id": 7,
+          "url": "sitios/42/fachada.jpg",
+          "title": "Fachada principal",
+          "description": "Vista frontal de la catedral.",
+          "order": 1,
+          "portrait": true
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 12,
+    "total": 1
+  }
+}
+```

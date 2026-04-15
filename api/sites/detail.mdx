@@ -1,0 +1,184 @@
+---
+title: "GET /api/sites/{site_id} — get site details"
+description: "Retrieve the full record for a single historical site by its numeric ID. Each successful 200 response increments the site's visit counter by one."
+---
+
+Returns the complete record for a single historical site. No authentication is required. Each successful `200` response increments the site's visit counter (`visitas`) by one.
+
+## Path parameters
+
+<ParamField path="site_id" type="number" required>
+  The unique integer ID of the site to retrieve.
+</ParamField>
+
+## Response
+
+### 200 — success
+
+<ResponseField name="success" type="boolean" required>
+  Always `true` for a successful response.
+</ResponseField>
+
+<ResponseField name="data" type="object" required>
+  Full site object.
+
+  <Expandable title="site object properties">
+    <ResponseField name="id" type="number" required>
+      Unique site identifier.
+    </ResponseField>
+
+    <ResponseField name="name" type="string" required>
+      Display name of the site.
+    </ResponseField>
+
+    <ResponseField name="short_description" type="string" required>
+      Brief one-sentence description suitable for cards and previews.
+    </ResponseField>
+
+    <ResponseField name="description" type="string" required>
+      Full description of the site.
+    </ResponseField>
+
+    <ResponseField name="city" type="string" required>
+      City where the site is located.
+    </ResponseField>
+
+    <ResponseField name="province" type="string" required>
+      Province where the site is located.
+    </ResponseField>
+
+    <ResponseField name="country" type="string" required>
+      Country code. Defaults to `"AR"` (Argentina).
+    </ResponseField>
+
+    <ResponseField name="lat" type="number" required>
+      Latitude coordinate.
+    </ResponseField>
+
+    <ResponseField name="long" type="number" required>
+      Longitude coordinate.
+    </ResponseField>
+
+    <ResponseField name="tags" type="string[]" required>
+      List of tag slugs associated with the site (e.g. `["iglesia", "colonial"]`).
+    </ResponseField>
+
+    <ResponseField name="state_of_conservation" type="string" required>
+      Conservation status of the site as a free-text string.
+    </ResponseField>
+
+    <ResponseField name="inserted_at" type="string" required>
+      ISO 8601 timestamp of when the site was registered, with a `Z` suffix (UTC). Example: `"2024-03-15T14:30:00Z"`.
+    </ResponseField>
+
+    <ResponseField name="updated_at" type="string" required>
+      ISO 8601 timestamp of the most recent update, with a `Z` suffix (UTC).
+    </ResponseField>
+
+    <ResponseField name="puntaje_promedio" type="number" required>
+      Average rating across all approved reviews, on a scale of 1 to 5.
+    </ResponseField>
+
+    <ResponseField name="visitas" type="number" required>
+      Total number of times this site's detail page has been viewed. This value reflects the count **before** the current request incremented it.
+    </ResponseField>
+
+    <ResponseField name="reviews_count" type="number" required>
+      Number of approved, non-deleted reviews for this site.
+    </ResponseField>
+
+    <ResponseField name="images" type="object[]" required>
+      Ordered list of images associated with the site.
+
+      <Expandable title="image object properties">
+        <ResponseField name="id" type="number">
+          Unique image identifier.
+        </ResponseField>
+
+        <ResponseField name="url" type="string">
+          Storage key or path for the image (e.g. `sitios/42/photo.jpg`). Resolve against your MinIO/storage base URL.
+        </ResponseField>
+
+        <ResponseField name="title" type="string">
+          Image title.
+        </ResponseField>
+
+        <ResponseField name="description" type="string">
+          Image description or caption.
+        </ResponseField>
+
+        <ResponseField name="order" type="number">
+          Display order index. Images are returned sorted ascending by this value.
+        </ResponseField>
+
+        <ResponseField name="portrait" type="boolean">
+          `true` if this image is designated as the portrait (cover) image for the site.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### 404 — not found or not visible
+
+Returned when no site exists for the given `site_id`, or when the site exists but is not publicly visible.
+
+```json
+{
+  "success": false,
+  "error": "Sitio no encontrado",
+  "detail": "No existe un sitio con id 99"
+}
+```
+
+If the site exists but has been hidden:
+
+```json
+{
+  "success": false,
+  "error": "Sitio no disponible",
+  "detail": "El sitio no se encuentra disponible"
+}
+```
+
+## Example
+
+```bash
+curl https://sitios.example.com/api/sites/42
+```
+
+**Example response:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": 42,
+    "name": "Catedral Metropolitana",
+    "short_description": "La catedral más antigua de Buenos Aires.",
+    "description": "Construida en el siglo XVIII, alberga el mausoleo del General San Martín.",
+    "city": "Buenos Aires",
+    "province": "Buenos Aires",
+    "country": "AR",
+    "lat": -34.6083,
+    "long": -58.3712,
+    "tags": ["iglesia", "colonial", "mausoleo"],
+    "state_of_conservation": "Bueno",
+    "inserted_at": "2024-03-15T14:30:00Z",
+    "updated_at": "2024-11-20T09:10:00Z",
+    "puntaje_promedio": 4.7,
+    "visitas": 1532,
+    "reviews_count": 38,
+    "images": [
+      {
+        "id": 7,
+        "url": "sitios/42/fachada.jpg",
+        "title": "Fachada principal",
+        "description": "Vista frontal de la catedral.",
+        "order": 1,
+        "portrait": true
+      }
+    ]
+  }
+}
+```

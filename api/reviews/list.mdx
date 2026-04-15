@@ -1,0 +1,317 @@
+---
+title: "GET /api/sites/{id}/reviews — list site reviews"
+description: "Retrieve paginated approved reviews for a historic site, or fetch the authenticated user's own review and its moderation status for a specific site."
+---
+
+These endpoints let you display community reviews on a site detail page. The first endpoint is public and returns only approved reviews. The second requires authentication and returns the current user's own review for a site (regardless of moderation status), which you can use to show or hide the review form.
+
+---
+
+## List approved reviews for a site
+
+```
+GET /api/sites/{site_id}/reviews
+```
+
+Returns a paginated list of approved, non-deleted reviews for the specified historic site, ordered by most recent first.
+
+<Note>
+Authentication is not required. If the request includes a valid session cookie, the `is_owner` field on each review will reflect whether the current user authored that review.
+</Note>
+
+### Path parameters
+
+<ParamField path="site_id" type="integer" required>
+  The numeric ID of the historic site.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="page" type="integer" default="1">
+  Page number to return. Must be greater than or equal to 1.
+</ParamField>
+
+<ParamField query="per_page" type="integer" default="2">
+  Number of reviews per page. Accepts values between 1 and 100 inclusive.
+</ParamField>
+
+### Response
+
+**200 OK**
+
+<ResponseField name="meta" type="object" required>
+  Pagination metadata for the response.
+  <Expandable title="properties">
+    <ResponseField name="meta.page" type="integer" required>
+      Current page number.
+    </ResponseField>
+    <ResponseField name="meta.per_page" type="integer" required>
+      Number of items per page as requested.
+    </ResponseField>
+    <ResponseField name="meta.total" type="integer" required>
+      Total number of approved reviews for this site.
+    </ResponseField>
+    <ResponseField name="meta.total_pages" type="integer" required>
+      Total number of pages given the current `per_page` value.
+    </ResponseField>
+    <ResponseField name="meta.site_id" type="integer" required>
+      The site ID that was queried.
+    </ResponseField>
+    <ResponseField name="meta.generated_at" type="string" required>
+      ISO 8601 UTC timestamp of when the response was generated (e.g. `2024-03-15T10:30:00Z`).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="items" type="object[]" required>
+  Array of approved review objects.
+  <Expandable title="review object properties">
+    <ResponseField name="id" type="integer" required>
+      Unique review ID.
+    </ResponseField>
+    <ResponseField name="site_id" type="integer" required>
+      ID of the site this review belongs to.
+    </ResponseField>
+    <ResponseField name="site_name" type="string" required>
+      Display name of the historic site.
+    </ResponseField>
+    <ResponseField name="rating" type="integer" required>
+      Star rating from 1 to 5.
+    </ResponseField>
+    <ResponseField name="comment" type="string" required>
+      Review text body.
+    </ResponseField>
+    <ResponseField name="inserted_at" type="string" required>
+      ISO 8601 UTC timestamp of when the review was created.
+    </ResponseField>
+    <ResponseField name="is_owner" type="boolean" required>
+      `true` if the authenticated user authored this review. Always `false` for unauthenticated requests.
+    </ResponseField>
+    <ResponseField name="user_name" type="string" required>
+      Full name of the user who wrote the review.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Error responses
+
+| Status | Description |
+|--------|-------------|
+| `400`  | `page` is less than 1, or `per_page` is outside the range 1–100. |
+| `404`  | No site exists with the given `site_id`. |
+| `500`  | Unexpected server error. |
+
+### Example
+
+```bash curl
+curl "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/sites/42/reviews?page=1&per_page=5"
+```
+
+```javascript JavaScript
+const res = await fetch(
+  'https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/sites/42/reviews?page=1&per_page=5',
+  { credentials: 'include' }
+)
+const { meta, items } = await res.json()
+```
+
+```json Example response
+{
+  "meta": {
+    "page": 1,
+    "per_page": 5,
+    "total": 12,
+    "total_pages": 3,
+    "site_id": 42,
+    "generated_at": "2024-03-15T10:30:00Z"
+  },
+  "items": [
+    {
+      "id": 17,
+      "site_id": 42,
+      "site_name": "Casa Curutchet",
+      "rating": 5,
+      "comment": "Un sitio increíble con una arquitectura única. La visita guiada es muy recomendable.",
+      "inserted_at": "2024-03-10T14:22:00Z",
+      "is_owner": false,
+      "user_name": "María García"
+    }
+  ]
+}
+```
+
+---
+
+## Get current user's review for a site
+
+```
+GET /api/sites/{site_id}/reviews/me
+```
+
+Returns the authenticated user's own review for a specific site. Use this to determine whether to show the "write a review" form or display their existing review (including its pending or rejected status).
+
+<Note>
+Authentication is required. Include the session cookie with the request (`credentials: 'include'` in `fetch`). The review object includes its moderation status (`estado`) and, if rejected, a `motivo_rechazo` field with the rejection reason.
+</Note>
+
+### Path parameters
+
+<ParamField path="site_id" type="integer" required>
+  The numeric ID of the historic site.
+</ParamField>
+
+### Response
+
+**200 OK**
+
+<ResponseField name="review" type="object | null" required>
+  The user's review for this site, or `null` if they have not yet submitted one.
+  <Expandable title="review object properties">
+    <ResponseField name="id" type="integer">
+      Unique review ID.
+    </ResponseField>
+    <ResponseField name="sitio_id" type="integer">
+      ID of the site this review belongs to.
+    </ResponseField>
+    <ResponseField name="puntuacion" type="integer">
+      Star rating from 1 to 5.
+    </ResponseField>
+    <ResponseField name="texto" type="string">
+      Review text body.
+    </ResponseField>
+    <ResponseField name="estado" type="string">
+      Moderation status. One of `Pendiente`, `Aprobada`, or `Rechazada`.
+    </ResponseField>
+    <ResponseField name="motivo_rechazo" type="string">
+      Rejection reason provided by a moderator. Only present when `estado` is `Rechazada`.
+    </ResponseField>
+    <ResponseField name="inserted_at" type="string">
+      ISO 8601 UTC timestamp of when the review was created.
+    </ResponseField>
+    <ResponseField name="is_owner" type="boolean">
+      Always `true` for this endpoint.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Error responses
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Request is missing a valid session cookie. |
+| `404`  | No site exists with the given `site_id`. |
+| `500`  | Unexpected server error. |
+
+### Example
+
+```bash curl
+curl "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/sites/42/reviews/me" \
+  --cookie "session=<your-session-cookie>"
+```
+
+```javascript JavaScript
+const res = await fetch(
+  'https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/sites/42/reviews/me',
+  { credentials: 'include' }
+)
+const { review } = await res.json()
+// review is null if the user hasn't written one yet
+```
+
+```json Example response — review exists
+{
+  "review": {
+    "id": 9,
+    "sitio_id": 42,
+    "puntuacion": 4,
+    "texto": "Muy interesante la historia del lugar. El guía fue muy amable.",
+    "estado": "Pendiente",
+    "motivo_rechazo": null,
+    "inserted_at": "2024-03-14T09:05:00Z",
+    "is_owner": true
+  }
+}
+```
+
+```json Example response — no review yet
+{
+  "review": null
+}
+```
+
+---
+
+## Get a single review by ID
+
+```
+GET /api/sites/{site_id}/reviews/{review_id}
+```
+
+Returns a single review by ID. Access rules depend on the review's moderation status:
+
+- **Approved reviews** are public — no authentication required.
+- **Pending or rejected reviews** are private — only the review's author can retrieve them (requires a valid session cookie).
+
+### Path parameters
+
+<ParamField path="site_id" type="integer" required>
+  The numeric ID of the historic site the review belongs to.
+</ParamField>
+
+<ParamField path="review_id" type="integer" required>
+  The numeric ID of the review to retrieve. Must be a positive integer.
+</ParamField>
+
+### Response
+
+**200 OK**
+
+<ResponseField name="id" type="integer" required>
+  Unique review ID.
+</ResponseField>
+
+<ResponseField name="site_id" type="integer" required>
+  ID of the site the review belongs to.
+</ResponseField>
+
+<ResponseField name="rating" type="integer" required>
+  Star rating from 1 to 5.
+</ResponseField>
+
+<ResponseField name="comment" type="string" required>
+  Review text body.
+</ResponseField>
+
+<ResponseField name="inserted_at" type="string" required>
+  ISO 8601 UTC timestamp of when the review was created.
+</ResponseField>
+
+<ResponseField name="updated_at" type="string" required>
+  ISO 8601 UTC timestamp of the last update. Equals `inserted_at` for reviews that have not been edited.
+</ResponseField>
+
+### Error responses
+
+| Status | Code | Description |
+|--------|------|-------------|
+| `400`  | `invalid_data` | `review_id` is not a positive integer. |
+| `401`  | `unauthorized` | The review is not approved and the request lacks a valid session cookie. |
+| `403`  | `forbidden` | The review is not approved and the authenticated user is not its author. |
+| `404`  | `not_found` | No site or review exists with the given IDs. |
+
+### Example
+
+```bash curl
+curl "https://admin-grupo07.proyecto2025.linti.unlp.edu.ar/api/sites/42/reviews/17"
+```
+
+```json Example response
+{
+  "id": 17,
+  "site_id": 42,
+  "rating": 5,
+  "comment": "Un sitio increíble con una arquitectura única.",
+  "inserted_at": "2024-03-10T14:22:00Z",
+  "updated_at": "2024-03-10T14:22:00Z"
+}
+```
